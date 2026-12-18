@@ -40,12 +40,12 @@
 
 | Campo | Valor |
 |---|---|
-| Fase actual | **0.11.0 publicada como Latest** (Fase 15: Antigravity CLI, guía de instalación, cuota, logos, Gemini legacy y migración de agentes personalizados; ADR-043/044/045). |
-| Próxima tarea | Revisar los PR diarios `bot/bump-adapters` (e2e local) y etiquetar `release`. |
+| Fase actual | **Fase 16 en curso** (agente por defecto a mano); 0.11.1 es la última release. |
+| Próxima tarea | **T16.2**: revisión del usuario en Obsidian y release. Seguir revisando los PR diarios `bot/bump-adapters`. |
 | Tareas en paralelo posibles | Fase 5 solo si aparece una limitación real de ACP (ADR-025). |
 | Bloqueos | Ninguno. |
-| Última actualización | 2026-12-18 — Release 0.11.0 (Fase 15). Claude (Opus 5.5). |
-| Código existente | Núcleo + ACP + UI + contexto de Obsidian (Fases 0–3 cerradas); guardado automático de sesiones con índice/JSONL, debounce, retención y ajustes de historial. Confirmación de modos sin restricciones, Codex en solo lectura y respaldo de opciones Gemini. Rediseño con pastillas de opciones, ajustes de apariencia, opciones persistentes por agente e historial de prompts (0.2.0). Pestañas con varias conversaciones en una vista (Fase 8, 0.3.0–0.4.1). Imágenes en el cuadro de mensaje (Fase 9, 0.5.0). Cola de mensajes y presets Copilot/Grok (Fase 10, 0.6.0). Preset Antigravity (`agy acp`) y guía de instalación por SO para agentes no encontrados (Fase 15). Lint y build pasan (1 aviso intencionado: `display()`, ADR-027); 391 tests pasan, 2 e2e omitidos. Rama `main`. |
+| Última actualización | 2026-12-18 — Release 0.11.1 (adaptadores) y T16.1. Claude (Opus 5.5). |
+| Código existente | Núcleo + ACP + UI + contexto de Obsidian (Fases 0–3 cerradas); guardado automático de sesiones con índice/JSONL, debounce, retención y ajustes de historial. Confirmación de modos sin restricciones, Codex en solo lectura y respaldo de opciones Gemini. Rediseño con pastillas de opciones, ajustes de apariencia, opciones persistentes por agente e historial de prompts (0.2.0). Pestañas con varias conversaciones en una vista (Fase 8, 0.3.0–0.4.1). Imágenes en el cuadro de mensaje (Fase 9, 0.5.0). Cola de mensajes y presets Copilot/Grok (Fase 10, 0.6.0). Preset Antigravity (`agy acp`) y guía de instalación por SO para agentes no encontrados (Fase 15). Lint y build pasan (1 aviso intencionado: `display()`, ADR-027); 400 tests pasan, 2 e2e omitidos. Rama `main`. |
 
 ### 0.2 Protocolo para un agente que retoma el trabajo
 
@@ -1543,6 +1543,21 @@ disponible. Decisión en ADR-043.
   pregunta antes de acciones irreversibles), además de `available_commands_update` y `usage_update` (contexto 1 048 576).
   E2e `AGENTHUB_E2E_AGENTS=antigravity` 2/2 en verde. Revisión del usuario aprobada («funciona») y release 0.10.0.
 
+### Fase 16 — Agente por defecto a mano
+
+Origen: pedido del usuario (2026-12-18): elegir el agente por defecto de forma simple desde el listado de agentes del
+chat y desde los ajustes («algo como botón derecho sobre el agente»).
+
+- [x] **T16.1** Chat: el selector de agentes pasa de `<select>` nativo a una lista propia (`AgentPicker.tsx`, mismo patrón
+  que `OptionPicker`: `menuitemradio`, flechas, Escape, clic fuera) con el logo de cada agente y etiquetas alineadas a la
+  derecha (`agentTags`: «predeterminado», «legacy», «no instalado»). Clic: cambia de agente; clic derecho (o tecla de
+  menú contextual) en una opción: la deja por defecto sin seleccionarla, con la lista abierta, y una línea de ayuda
+  abajo. `ViewHost.setDefaultAgent` con aviso. Ajustes: clic derecho en la fila de cada agente activo y el desplegable de
+  siempre. Primera versión descartada en la revisión: menú de Obsidian sobre el selector y estrellas en ajustes («es
+  innecesario tener 2 opciones»; «que no se seleccione el agente y que aparezca a la derecha… Predeterminado»).
+  *CA:* `defaultAgent.test.tsx`, `SettingsTab.test.ts`, `HeaderAndErrors.test.tsx`.
+- [ ] **T16.2** Revisión del usuario en Obsidian y release (MINOR).
+
 ### Fase 7 — Descartada: modo terminal
 
 **Fuera del alcance por decisión del usuario (ADR-029).** Estas tareas quedan canceladas y no cuentan como pendientes.
@@ -2052,3 +2067,7 @@ llegar al límite. No aplica a este plan, a archivos generados (`pnpm-lock.yaml`
 - **2026-12-18 · usuario + Claude (Opus 5.5)** — **Gemini CLI al final de la lista** a pedido del usuario tras ver la nota legacy en ajustes (captura: «está ok, pero también deberías moverlo al final»). El preset pasa al final de `AGENT_PRESETS`; `migrate()` aplica `legacyLast` (partición estable: el resto conserva su orden) a los agentes guardados; «Añadir agente» usa `insertAgent` para quedar antes de los legacy. El selector del chat sigue el orden de ajustes. CHANGELOG (*Unreleased* → *Changed*). 349 tests, lint (1 aviso intencionado) y build en verde. Sin commit.
 - **2026-12-18 · usuario + Claude (Opus 5.5)** — **T15.7: migración de agentes personalizados de Antigravity** a pedido del usuario («que migre automáticamente si algún usuario tenía una configuración custom de Antigravity… ojo con las rutas y maneras de acceso, compatible con todos los sistemas operativos»). ADR-045. Nuevo `agents/antigravityMigration.ts`, ajuste `agentAliases` (validado como el resto, `{}` por defecto), alias en registro y restauración de sesiones. 42 tests nuevos con rutas POSIX y Windows, envoltorios de shell, adaptadores, fusión, idempotencia, migración desde ajustes de 0.9.0 y sesiones con alias. 391 tests, lint (1 aviso intencionado) y build en verde. CHANGELOG (*Unreleased*). Sin commit.
 - **2026-12-18 · usuario + Claude (Opus 5.5)** — **Release 0.11.0 publicada como Latest** con confirmación del usuario («está todo ok, haz los commits y lanza la release»; «dale con la 0.11»): https://github.com/wh01s17/agenthub-plugin-obsidian/releases/tag/0.11.0. MINOR y no PATCH por §8.4: el ajuste nuevo `agentAliases` cambia el formato de ajustes (con migración); se lo avisé al usuario, que propuse 0.10.1 antes de verlo. Commits `3b5d2fa` [T15.6] y `f8e6ea7` [T15.7] con push, cada uno en verde por separado; `chore(release): 0.11.0 [T15.7]`, tag anotado y push conjunto de `main` y del tag. Lint, 391 tests y build en verde; workflows Release y CI en verde; SHA-256 de los tres assets iguales al build local; `gh attestation verify main.js` correcto. Notas tomadas del CHANGELOG. El usuario pulsó **Check for new releases** el mismo día.
+- **2026-12-18 · usuario + Claude (Opus 5.5)** — **Revisión del PR #2 y release 0.11.1** a pedido del usuario («revisa las prs»; luego «sí, actualiza el readme y pon la etiqueta release»). El PR del bot (`claude-agent-acp` 0.112.0 → 0.118.1, `codex-acp` 2.12.0 → 2.16.1, últimas estables) se había generado antes de 0.10.0/0.11.0 y chocaba en el CHANGELOG: se regeneró ejecutando `bump-adapters.yml` a mano sobre el `main` actual. E2e locales en la rama del PR (Claude y Codex) 4/4. `scripts/bump-adapters.mjs` ahora también actualiza la tabla de agentes del README con `updatePlanTables` (mismo formato de celda; test en `releaseScripts.test.ts`; probado en una copia del repo contra npm) — commit `c584b7a`; se regeneró el PR otra vez para incluirlo. Etiqueta `release` puesta con autorización del usuario: `release-on-label.yml` en verde, release 0.11.1 *Latest*, PR fusionado, `gh attestation verify main.js` correcto, `manifest.json` igual. Avisos previos de Prettier en `scripts/release-lib.mjs` y `scripts/release.mjs` (no forman parte de los checks). Pendiente del usuario: **Check for new releases**.
+- **2026-12-18 · usuario + Claude (Opus 5.5)** — **T16.1: agente por defecto a mano** a pedido del usuario (captura del selector; «botón derecho sobre el agente o algo así»). Un `<select>` nativo no recibe clic derecho por opción, así que el menú sale del selector y del logo. Mocks de Obsidian ampliados (`Menu`/`MenuItem` con `__lastMenu()`, estado de `ExtraButtonComponent`) y polyfill `toggleClass`. Claves `agentNotInstalled`/`agentLegacy*` sustituidas por `agentTagged` + etiquetas. README y CHANGELOG. 397 tests, lint (1 aviso intencionado) y build en verde. Sin commit.
+- **2026-12-18 · usuario + Claude (Opus 5.5)** — **T16.1, ajuste:** el usuario revisó los ajustes (captura) y pidió quitar las estrellas («es innecesario tener 2 opciones»). En ajustes quedan el desplegable «Agente por defecto» y el clic derecho sobre la fila; CSS de la estrella eliminado; test que comprueba que no hay botones de estrella. README y CHANGELOG ajustados. Sin commit.
+- **2026-12-18 · usuario + Claude (Opus 5.5)** — **T16.1, segunda vuelta:** el usuario aclaró que el clic derecho debía ir sobre las opciones de la lista del selector, sin seleccionar el agente, con «Predeterminado» alineado a la derecha. Un `<select>` nativo no permite maquetar opciones ni recibir clic derecho en ellas: nuevo `AgentPicker.tsx` (lista propia bajo el botón, logos, etiquetas a la derecha, línea de ayuda) y fuera el `Menu` de Obsidian del selector. Tests del selector reescritos para el nuevo rol `menuitemradio`. 400 tests, lint (1 aviso intencionado) y build en verde. Sin commit.
