@@ -24,6 +24,9 @@ describe('agentIdentity', () => {
       logo: 'opencode',
     });
     expect(agentIdentity('claude-native', 'Claude Code (direct)').color).toBe('orange');
+    expect(agentIdentity('antigravity', 'Antigravity').logo).toBe('antigravity');
+    expect(agentIdentity('copilot', 'GitHub Copilot').logo).toBe('copilot');
+    expect(agentIdentity('grok', 'Grok').logo).toBe('grok');
   });
 
   it('gives custom agents a stable color and initials', () => {

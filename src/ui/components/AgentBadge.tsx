@@ -25,7 +25,7 @@ function Logo({ logo }: { logo: LogoKey }) {
       class: 'agenthub-agent-logo',
       viewBox: data.viewBox,
       fill: data.fill ?? undefined,
-      'fill-rule': logo === 'opencode' ? 'evenodd' : undefined,
+      'fill-rule': data.fillRule,
       'aria-hidden': 'true',
       focusable: 'false',
     },
