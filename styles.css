@@ -2048,3 +2048,12 @@
   cursor: pointer;
   color: var(--text-accent);
 }
+
+.agenthub-settings-legacy {
+  margin-top: var(--size-4-1);
+  color: var(--text-warning);
+}
+
+.agenthub-settings-legacy strong {
+  font-weight: var(--font-semibold);
+}

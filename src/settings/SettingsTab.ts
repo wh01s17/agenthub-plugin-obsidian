@@ -6,7 +6,7 @@ import {
   type SettingDefinitionItem,
 } from 'obsidian';
 import { h, render } from 'preact';
-import { guidePlatform } from '../agents/setupGuides';
+import { guidePlatform, legacyInfo } from '../agents/setupGuides';
 import type { DetectionResult } from '../core/AgentAdapter';
 import { t } from '../i18n';
 import { SetupGuide } from '../ui/components/SetupGuide';
@@ -72,6 +72,21 @@ function renderSetupGuide(parent: HTMLElement, agent: AgentConfig): void {
   const details = parent.createEl('details', { cls: 'agenthub-settings-setup' });
   details.createEl('summary', { text: t('setupShowGuide') });
   render(h(SetupGuide, { agent, platform: guidePlatform(process.platform) }), details.createDiv());
+}
+
+/** Why a built-in agent is legacy, under its status (T15.6). */
+function renderLegacyNote(
+  parent: HTMLElement,
+  agent: AgentConfig,
+  agents: readonly AgentConfig[],
+): void {
+  const legacy = legacyInfo(agent);
+  if (!legacy) return;
+  const replacement = agents.find((a) => a.id === legacy.replacedBy)?.label ?? legacy.replacedBy;
+  const note = parent.createDiv({ cls: 'agenthub-settings-legacy' });
+  note.createEl('strong', { text: t('legacyTitle', { agent: agent.label }) });
+  note.createSpan({ text: ` ${t('legacyBody', { replacement })} ` });
+  note.createEl('a', { text: t('legacyLink'), href: legacy.url });
 }
 
 /** Appearance settings shown as a dropdown. */
@@ -228,11 +243,13 @@ export class AgentHubSettingTab extends PluginSettingTab {
       name: agent.label,
       desc: agent.enabled ? t('settingsDetecting') : t('settingsDisabled'),
       render: (row) => {
+        renderLegacyNote(row.descEl, agent, this.host.settings.agents);
         if (agent.enabled) {
           // Block body on purpose: `Setting` has a fluent `then()` (Obsidian 1.13), so returning it
           // from a promise callback makes the promise adopt it forever and freezes the app.
           void this.host.detectAgent(agent.id).then((result) => {
             row.setDesc(describeDetection(result));
+            renderLegacyNote(row.descEl, agent, this.host.settings.agents);
             if (result.status === 'missing') renderSetupGuide(row.descEl, agent);
           });
         }

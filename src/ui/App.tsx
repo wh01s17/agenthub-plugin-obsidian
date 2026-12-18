@@ -1,7 +1,7 @@
 import { Notice } from 'obsidian';
 import type { ComponentChildren } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
-import { guidePlatform } from '../agents/setupGuides';
+import { guidePlatform, legacyInfo } from '../agents/setupGuides';
 import type { DetectionResult } from '../core/AgentAdapter';
 import type { ChatSession } from '../core/ChatSession';
 import {
@@ -27,6 +27,7 @@ import { HistoryPanel } from './components/HistoryPanel';
 import { LimitsRing } from './components/LimitsRing';
 import { Header } from './components/Header';
 import { MessageList } from './components/MessageList';
+import { LegacyNotice } from './components/LegacyNotice';
 import { AgentSetupNotice } from './components/SetupGuide';
 import { StatusBar } from './components/StatusBar';
 import { agentIdentity } from './agentIdentity';
@@ -178,6 +179,8 @@ function ChatView(props: AppProps & { session: ChatSession }) {
     Object.keys(detections).filter((id) => detections[id]?.status === 'missing'),
   );
   const currentAgent = host.agents.config(state.agentId);
+  const legacy = currentAgent ? legacyInfo(currentAgent) : undefined;
+  const replacement = legacy ? host.agents.config(legacy.replacedBy) : undefined;
   const redetect = () => {
     host.redetectAgents();
     setDetectVersion((n) => n + 1);
@@ -226,6 +229,14 @@ function ChatView(props: AppProps & { session: ChatSession }) {
         onOpenSettings={() => host.openSettings()}
         onOpenHistory={history ? () => setShowHistory((open) => !open) : undefined}
       />
+      {currentAgent && legacy && (
+        <LegacyNotice
+          agentLabel={currentAgent.label}
+          legacy={legacy}
+          replacementLabel={replacement?.label ?? legacy.replacedBy}
+          onSwitch={replacement?.enabled && !busy ? () => onAgentChange(replacement.id) : undefined}
+        />
+      )}
       {currentAgent && unavailable.has(currentAgent.id) && (
         <AgentSetupNotice
           agent={currentAgent}

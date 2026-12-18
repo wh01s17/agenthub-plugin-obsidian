@@ -306,6 +306,15 @@ export const en = {
   setupBinDirs: 'The installer usually puts it in: {dirs}',
   setupDocs: 'Official installation guide',
   agentNotInstalled: '{agent} (not installed)',
+
+  // Legacy agents (T15.6)
+  agentLegacy: '{agent} (legacy)',
+  agentLegacyNotInstalled: '{agent} (legacy, not installed)',
+  legacyTitle: '{agent} is legacy',
+  legacyBody:
+    'Google replaced it with {replacement}. Since 18 June 2026 it no longer works with personal Google accounts (free, AI Pro or Ultra), only with a paid Gemini API key.',
+  legacySwitch: 'Use {replacement}',
+  legacyLink: 'Google announcement',
 };
 
 export type Messages = typeof en;

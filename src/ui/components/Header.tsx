@@ -1,3 +1,4 @@
+import { legacyInfo } from '../../agents/setupGuides';
 import type { ConfigOption } from '../../core/types';
 import { t } from '../../i18n';
 import type { AgentConfig } from '../../settings/settings';
@@ -25,6 +26,15 @@ interface HeaderProps {
   openRequest?: { optionId: string; n: number } | null;
 }
 
+/** The agent's name in the selector, marked when it is legacy or not installed (ADR-043, T15.6). */
+function optionLabel(agent: AgentConfig, missing: boolean): string {
+  const legacy = legacyInfo(agent) !== undefined;
+  if (legacy && missing) return t('agentLegacyNotInstalled', { agent: agent.label });
+  if (legacy) return t('agentLegacy', { agent: agent.label });
+  if (missing) return t('agentNotInstalled', { agent: agent.label });
+  return agent.label;
+}
+
 /** Agent selector, the agent's own options (mode, model…: T2.9) and session actions. */
 export function Header(props: HeaderProps) {
   const { agents, agentId, configOptions, busy } = props;
@@ -45,9 +55,7 @@ export function Header(props: HeaderProps) {
         >
           {agents.map((agent) => (
             <option key={agent.id} value={agent.id}>
-              {props.unavailable?.has(agent.id)
-                ? t('agentNotInstalled', { agent: agent.label })
-                : agent.label}
+              {optionLabel(agent, props.unavailable?.has(agent.id) ?? false)}
             </option>
           ))}
         </select>

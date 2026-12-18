@@ -152,3 +152,24 @@ export function installerBinDirs(
   const dirs = Object.values(SETUP_GUIDES).flatMap((guide) => guide.binDirs?.[target] ?? []);
   return [...new Set(dirs.flatMap((dir) => expandDir(dir, env) ?? []))];
 }
+
+/** A built-in agent its vendor replaced: shown as legacy, with a pointer to the successor (T15.6). */
+export interface LegacyInfo {
+  /** Id of the built-in agent that replaces it. */
+  replacedBy: string;
+  /** Official announcement. */
+  url: string;
+}
+
+export const LEGACY_AGENTS: Readonly<Record<string, LegacyInfo>> = {
+  // ✅ developers.googleblog.com (2026-05-19): Gemini CLI moves to Antigravity CLI; since 2026-06-18
+  // it no longer serves personal accounts (free, AI Pro/Ultra), only paid API keys.
+  gemini: {
+    replacedBy: 'antigravity',
+    url: 'https://developers.googleblog.com/an-important-update-transitioning-gemini-cli-to-antigravity-cli/',
+  },
+};
+
+export function legacyInfo(agent: Pick<AgentConfig, 'id' | 'builtin'>): LegacyInfo | undefined {
+  return agent.builtin ? LEGACY_AGENTS[agent.id] : undefined;
+}

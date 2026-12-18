@@ -306,4 +306,13 @@ export const es: Messages = {
   setupBinDirs: 'El instalador suele dejarlo en: {dirs}',
   setupDocs: 'Guía oficial de instalación',
   agentNotInstalled: '{agent} (no instalado)',
+
+  // Agentes legacy (T15.6)
+  agentLegacy: '{agent} (legacy)',
+  agentLegacyNotInstalled: '{agent} (legacy, no instalado)',
+  legacyTitle: '{agent} es legacy',
+  legacyBody:
+    'Google lo reemplazó por {replacement}. Desde el 18 de junio de 2026 ya no funciona con cuentas personales de Google (gratis, AI Pro o Ultra), solo con una API key de pago de Gemini.',
+  legacySwitch: 'Usar {replacement}',
+  legacyLink: 'Anuncio de Google',
 };

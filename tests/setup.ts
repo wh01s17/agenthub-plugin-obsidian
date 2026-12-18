@@ -7,14 +7,25 @@ globalThis.window ??= globalThis as unknown as Window & typeof globalThis;
 // Obsidian adds `createEl`/`createDiv` to every element; a minimal version for jsdom tests.
 if (typeof HTMLElement !== 'undefined' && !('createEl' in HTMLElement.prototype)) {
   const proto = HTMLElement.prototype as unknown as Record<string, unknown>;
-  proto.createEl = function (this: HTMLElement, tag: string, o?: { cls?: string; text?: string }) {
+  type Info = { cls?: string; text?: string; href?: string };
+  proto.createEl = function (this: HTMLElement, tag: string, o?: Info) {
     const el = this.ownerDocument.createElement(tag);
     if (o?.cls) el.className = o.cls;
     if (o?.text) el.textContent = o.text;
+    if (o?.href) el.setAttribute('href', o.href);
     return this.appendChild(el);
   };
-  proto.createDiv = function (this: { createEl: (tag: string) => HTMLElement }) {
-    return this.createEl('div');
+  proto.createDiv = function (
+    this: { createEl: (tag: string, o?: Info) => HTMLElement },
+    o?: Info,
+  ) {
+    return this.createEl('div', o);
+  };
+  proto.createSpan = function (
+    this: { createEl: (tag: string, o?: Info) => HTMLElement },
+    o?: Info,
+  ) {
+    return this.createEl('span', o);
   };
 }
 

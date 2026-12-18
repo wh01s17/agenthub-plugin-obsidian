@@ -4,11 +4,14 @@ import {
   expandDir,
   guidePlatform,
   installerBinDirs,
+  legacyInfo,
   setupGuideFor,
   SETUP_GUIDES,
 } from '../../src/agents/setupGuides';
 import { AGENT_PRESETS, newCustomAgent } from '../../src/settings/settings';
 import { App } from '../../src/ui/App';
+import { Header } from '../../src/ui/components/Header';
+import { LegacyNotice } from '../../src/ui/components/LegacyNotice';
 import { SetupGuide } from '../../src/ui/components/SetupGuide';
 import { makeViewHost } from '../helpers/viewHost';
 
@@ -110,5 +113,56 @@ describe('missing agent in the chat (ADR-043)', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Check again' }));
     expect(redetect).toHaveBeenCalled();
     await waitFor(() => expect(screen.getByText('Claude Code is not available')).toBeTruthy());
+  });
+});
+
+describe('legacy agents (T15.6)', () => {
+  const gemini = AGENT_PRESETS.find((a) => a.id === 'gemini');
+  if (!gemini) throw new Error('missing preset');
+
+  it('marks Gemini CLI as replaced by Antigravity, only as a built-in', () => {
+    expect(legacyInfo(gemini)?.replacedBy).toBe('antigravity');
+    expect(legacyInfo({ ...gemini, builtin: false })).toBeUndefined();
+    expect(legacyInfo(antigravity)).toBeUndefined();
+  });
+
+  it('labels it in the selector', () => {
+    render(
+      <Header
+        agents={[gemini, antigravity]}
+        unavailable={new Set(['antigravity'])}
+        agentId="gemini"
+        configOptions={[]}
+        busy={false}
+        onAgentChange={vi.fn()}
+        onConfigChange={vi.fn()}
+        onNewSession={vi.fn()}
+        onOpenSettings={vi.fn()}
+      />,
+    );
+    expect(screen.getByRole('option', { name: 'Gemini CLI (legacy)' })).toBeTruthy();
+    expect(screen.getByRole('option', { name: 'Antigravity (not installed)' })).toBeTruthy();
+  });
+
+  it('explains why and offers the replacement', () => {
+    const onSwitch = vi.fn();
+    const legacy = legacyInfo(gemini);
+    if (!legacy) throw new Error('not legacy');
+    render(
+      <LegacyNotice
+        agentLabel="Gemini CLI"
+        legacy={legacy}
+        replacementLabel="Antigravity"
+        onSwitch={onSwitch}
+      />,
+    );
+    expect(screen.getByText('Gemini CLI is legacy')).toBeTruthy();
+    expect(screen.getByText(/18 June 2026/)).toBeTruthy();
+    expect(screen.getByRole('link', { name: /Google announcement/ })).toHaveProperty(
+      'href',
+      legacy.url,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Use Antigravity' }));
+    expect(onSwitch).toHaveBeenCalled();
   });
 });

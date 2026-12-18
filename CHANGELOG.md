@@ -9,6 +9,7 @@ Notable changes to AgentHub. Versions follow the release policy in `plan.md` §8
 - Antigravity CLI support out of the box: a built-in **Antigravity** agent (`agy acp`), enabled by default, also for existing installs. Sign in once with `agy login`.
 - When an agent's command is not found, the agent selector marks it as "(not installed)", and the chat and the agent's settings show install steps for Windows, macOS, and Linux (commands to copy, Node.js when needed, sign-in, official docs) with a **Check again** button.
 - The usage ring also shows Antigravity's account quota (its weekly limit, read with `agy usage --json` when a session starts and after each turn, at most once a minute).
+- Gemini CLI is marked as legacy in the agent selector, the chat, and settings, with the reason (Google replaced it with Antigravity CLI; since 18 June 2026 it only works with a paid Gemini API key), a link to Google's announcement, and a button to switch to Antigravity.
 - Antigravity, GitHub Copilot, and Grok show their logos (from Lobe Icons) instead of a monogram.
 - AgentHub also looks for agent commands in the folders the official installers use (`~/.local/bin`, `%LOCALAPPDATA%\agy\bin`) when they are not in Obsidian's PATH.
 

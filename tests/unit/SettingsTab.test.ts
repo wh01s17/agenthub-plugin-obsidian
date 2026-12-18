@@ -37,6 +37,18 @@ describe('AgentHubSettingTab', () => {
     expect(tab.containerEl.textContent).toContain('Disabled'); // Gemini
   });
 
+  it('explains that Gemini CLI is legacy (T15.6)', () => {
+    const { tab } = makeTab();
+    tab.display();
+    const notes = tab.containerEl.querySelectorAll('.agenthub-settings-legacy');
+    expect(notes).toHaveLength(1);
+    expect(notes[0]?.textContent).toContain('Gemini CLI is legacy');
+    expect(notes[0]?.textContent).toContain('Antigravity');
+    expect(notes[0]?.querySelector('a')?.getAttribute('href')).toContain(
+      'developers.googleblog.com',
+    );
+  });
+
   it('offers install steps under an agent that was not found (ADR-043)', async () => {
     const { tab, detectAgent } = makeTab();
     detectAgent.mockImplementation(((id: string) =>

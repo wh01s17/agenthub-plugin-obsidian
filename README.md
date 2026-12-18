@@ -69,7 +69,7 @@ Claude Code summarizing the open note and a linked one, with a tool call, an ans
 | OpenCode | `opencode acp` | Run `opencode auth login`. |
 | GitHub Copilot | `copilot --acp` | Run `copilot login`. |
 | Grok | `grok agent stdio` | Run `grok login`. Grok does not accept images through ACP. |
-| Gemini CLI | `gemini --acp` | Disabled by default: personal Gemini Code Assist accounts do not support this client. |
+| Gemini CLI (legacy) | `gemini --acp` | Disabled by default. Google [replaced Gemini CLI with Antigravity CLI](https://developers.googleblog.com/an-important-update-transitioning-gemini-cli-to-antigravity-cli/): since 18 June 2026 it only works with a paid Gemini API key. Use Antigravity instead. |
 | Custom agents | Any agent that speaks [ACP](https://agentclientprotocol.com) over stdio | Add it in settings. |
 
 To reduce the first startup delay, you can install the adapters globally:
