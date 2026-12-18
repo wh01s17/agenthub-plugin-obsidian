@@ -28,11 +28,16 @@ export class AgentRegistry {
   private configs: AgentConfig[] = [];
   private adapters = new Map<string, AgentAdapter>();
   private detections = new Map<string, Promise<DetectionResult>>();
+  private aliases: Readonly<Record<string, string>> = {};
 
   constructor(private readonly deps: AgentRegistryDeps) {}
 
-  /** Replaces the agent list (called on load and whenever settings change). */
-  setAgents(configs: readonly AgentConfig[]): void {
+  /**
+   * Replaces the agent list (called on load and whenever settings change). `aliases` maps ids of
+   * agents merged into another to the current id, so their saved sessions still open (ADR-045).
+   */
+  setAgents(configs: readonly AgentConfig[], aliases: Readonly<Record<string, string>> = {}): void {
+    this.aliases = { ...aliases };
     this.configs = configs.map((config) => ({ ...config }));
     this.adapters = new Map(
       this.configs.flatMap((config) => {
@@ -48,13 +53,21 @@ export class AgentRegistry {
     return this.configs.filter((config) => config.enabled);
   }
 
+  /** The current id for `id`: itself if such an agent exists, else what it was merged into. */
+  resolveId(id: string): string {
+    if (this.configs.some((config) => config.id === id)) return id;
+    return this.aliases[id] ?? id;
+  }
+
   config(id: string): AgentConfig | undefined {
-    return this.configs.find((config) => config.id === id);
+    const current = this.resolveId(id);
+    return this.configs.find((config) => config.id === current);
   }
 
   /** Adapter for an enabled, supported agent. */
   get(id: string): AgentAdapter | undefined {
-    return this.config(id)?.enabled ? this.adapters.get(id) : undefined;
+    const config = this.config(id);
+    return config?.enabled ? this.adapters.get(config.id) : undefined;
   }
 
   /** Cached until `invalidate()` or `setAgents()`. */

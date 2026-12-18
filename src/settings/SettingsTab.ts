@@ -224,8 +224,9 @@ export class AgentHubSettingTab extends PluginSettingTab {
       render: (setting) =>
         setting.addButton((button) =>
           button.setButtonText(t('settingsAddAgentButton')).onClick(() => {
+            // Ids that are aliases of merged agents are not reused (ADR-045).
             const agent = newCustomAgent(
-              settings.agents.map((a) => a.id),
+              [...settings.agents.map((a) => a.id), ...Object.keys(settings.agentAliases)],
               (n) => t('settingsCustomAgentLabel', { n }),
             );
             this.expanded.add(agent.id);

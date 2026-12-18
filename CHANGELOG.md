@@ -6,6 +6,7 @@ Notable changes to AgentHub. Versions follow the release policy in `plan.md` §8
 
 ### Changed
 
+- Custom agents you set up for Antigravity before 0.10.0 (`agy acp` with any path, wrapped in `cmd /c`, `sh -c` or `powershell -c`, or community adapters such as `agy-agent-acp`, `google-antigravity-acp`, or `agy-acp`) become the built-in **Antigravity** agent automatically. Extra `agy acp` flags, environment variables, saved options, the enabled state, the default agent, and their place in the list carry over, and their saved sessions still open. Paths in standard folders become a plain `agy` so settings synced between Windows, macOS, and Linux keep working. `wsl agy acp` is left as is.
 
 - Gemini CLI (legacy) moves to the end of the agent list, in settings and in the agent selector. New custom agents are added before it.
 

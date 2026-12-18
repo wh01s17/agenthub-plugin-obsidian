@@ -2,6 +2,7 @@
 // Settings are validated field by field so one bad value never resets the rest (plan §4.12).
 
 import { z } from 'zod';
+import { migrateCustomAntigravity } from '../agents/antigravityMigration';
 import { legacyInfo } from '../agents/setupGuides';
 
 export const AgentConfigSchema = z.object({
@@ -62,6 +63,8 @@ const SettingsSchema = z.object({
   warnEditConflicts: z.boolean(),
   /** Options each agent announced at start-up, shown before it starts again (not user-facing). */
   knownConfigOptions: z.record(z.string(), z.array(ConfigOptionSchema)),
+  /** Ids of agents merged into another (old → new), so saved sessions still open (ADR-045). */
+  agentAliases: z.record(z.string(), z.string()),
   /** Ask the login shell for PATH when a command is not found (ADR-017). */
   resolveLoginShell: z.boolean(),
   /** Directories put first in PATH for agent commands. */
@@ -214,6 +217,7 @@ export function defaultSettings(): AgentHubSettings {
     maxWorkingAgents: 0,
     warnEditConflicts: true,
     knownConfigOptions: {},
+    agentAliases: {},
     resolveLoginShell: true,
     extraPath: [],
     messageStyle: 'bubbles',
@@ -303,11 +307,18 @@ export function migrate(raw: unknown): AgentHubSettings {
     ...preset,
     enabled: ENABLED_ON_UPGRADE.has(preset.id) && preset.enabled,
   }));
-  const agents = Array.isArray(raw.agents)
-    ? legacyLast([...savedAgents, ...newPresets])
-    : defaults.agents;
-
-  const defaultAgentId = field('defaultAgentId');
+  const listed = Array.isArray(raw.agents) ? [...savedAgents, ...newPresets] : defaults.agents;
+  const lists = {
+    agents: listed,
+    defaultAgentId: field('defaultAgentId'),
+    knownConfigOptions: field('knownConfigOptions'),
+    agentAliases: field('agentAliases'),
+  };
+  // Custom agents that ran Antigravity become the built-in one (ADR-045).
+  const antigravity = AGENT_PRESETS.find((preset) => preset.id === 'antigravity');
+  const merged = antigravity ? migrateCustomAntigravity(lists, antigravity) : lists;
+  const agents = Array.isArray(raw.agents) ? legacyLast(merged.agents) : defaults.agents;
+  const { defaultAgentId } = merged;
   return {
     schemaVersion: 1,
     defaultAgentId: agents.some((agent) => agent.id === defaultAgentId)
@@ -327,7 +338,8 @@ export function migrate(raw: unknown): AgentHubSettings {
     idleTimeoutMin: field('idleTimeoutMin'),
     maxWorkingAgents: field('maxWorkingAgents'),
     warnEditConflicts: field('warnEditConflicts'),
-    knownConfigOptions: field('knownConfigOptions'),
+    knownConfigOptions: merged.knownConfigOptions,
+    agentAliases: merged.agentAliases,
     resolveLoginShell: field('resolveLoginShell'),
     extraPath: field('extraPath'),
     messageStyle: field('messageStyle'),

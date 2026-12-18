@@ -86,6 +86,7 @@ export default class AgentHubPlugin extends Plugin implements SettingsHost, View
     },
     maxWorking: () => this.settings.maxWorkingAgents,
     readLimits: (agentId) => this.readLimits(agentId),
+    resolveAgentId: (agentId) => this.agents.resolveId(agentId),
     knownConfigOptions: (agentId) => this.settings.knownConfigOptions[agentId],
     // The options chosen in the view become the agent's initial values (unrestricted modes are
     // still confirmed at every start, ADR-030).
@@ -144,7 +145,7 @@ export default class AgentHubPlugin extends Plugin implements SettingsHost, View
 
   override async onload(): Promise<void> {
     this.settings = migrate(await this.loadData());
-    this.agents.setAgents(this.settings.agents);
+    this.agents.setAgents(this.settings.agents, this.settings.agentAliases);
     this.sessionStore = new SessionStore(this.app.vault.adapter, {
       directory: `${this.app.vault.configDir}/plugins/${this.manifest.id}/sessions`,
       settings: () => ({
@@ -271,7 +272,7 @@ export default class AgentHubPlugin extends Plugin implements SettingsHost, View
 
   async updateSettings(change: (settings: AgentHubSettings) => void): Promise<void> {
     change(this.settings);
-    this.agents.setAgents(this.settings.agents);
+    this.agents.setAgents(this.settings.agents, this.settings.agentAliases);
     await this.saveData(this.settings);
     // Views read settings while rendering: redraw them so appearance changes apply at once.
     for (const leaf of this.app.workspace.getLeavesOfType(VIEW_TYPE_AGENTHUB)) {

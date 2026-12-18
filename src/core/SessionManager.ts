@@ -26,6 +26,8 @@ export interface SessionManagerDeps {
    * `null` when unknown or not wanted.
    */
   readLimits?: (agentId: AgentId) => Promise<RateLimits | null>;
+  /** Current id of an agent saved under an older one (merged agents, ADR-045). */
+  resolveAgentId?: (agentId: AgentId) => AgentId;
 }
 
 export class SessionManager {
@@ -65,16 +67,17 @@ export class SessionManager {
   }): ChatSession | undefined {
     const existing = this.sessions.get(stored.localId);
     if (existing) return existing;
-    const adapter = this.deps.getAdapter(stored.agentId);
+    const agentId = this.deps.resolveAgentId?.(stored.agentId) ?? stored.agentId;
+    const adapter = this.deps.getAdapter(agentId);
     if (!adapter) return undefined;
     const session = new ChatSession({
       localId: stored.localId,
       adapter,
       host: this.deps.host,
-      options: this.deps.sessionOptions(stored.agentId),
+      options: this.deps.sessionOptions(agentId),
       title: stored.title,
       restore: { items: stored.items, nativeSessionId: stored.nativeSessionId },
-      ...this.configHooks(stored.agentId),
+      ...this.configHooks(agentId),
     });
     this.sessions.set(stored.localId, session);
     this.deps.onCreate?.(session);
