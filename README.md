@@ -63,8 +63,8 @@ Claude Code summarizing the open note and a linked one, with a tool call, an ans
 
 | Agent | Command used by AgentHub | Before using it |
 |---|---|---|
-| Claude Code | `npx -y @agentclientprotocol/claude-agent-acp@0.112.0` | Sign in with `claude` (`/login`). |
-| Codex | `npx -y @agentclientprotocol/codex-acp@2.12.0` | Run `codex login`. |
+| Claude Code | `npx -y @agentclientprotocol/claude-agent-acp@0.118.1` | Sign in with `claude` (`/login`). |
+| Codex | `npx -y @agentclientprotocol/codex-acp@2.16.1` | Run `codex login`. |
 | Antigravity | `agy acp` | Install the Antigravity CLI and run `agy login` once. |
 | OpenCode | `opencode acp` | Run `opencode auth login`. |
 | GitHub Copilot | `copilot --acp` | Run `copilot login`. |
