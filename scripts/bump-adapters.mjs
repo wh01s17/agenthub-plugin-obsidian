@@ -23,6 +23,7 @@ async function latest(pkg) {
 
 let settings = readFileSync(SETTINGS, 'utf8');
 let plan = readFileSync('plan.md', 'utf8');
+let readme = readFileSync('README.md', 'utf8');
 let changelog = readFileSync('CHANGELOG.md', 'utf8');
 const bumps = [];
 
@@ -35,6 +36,8 @@ for (const pin of findPins(settings)) {
   console.log(`${pin.pkg}: ${pin.version} → ${version}`);
   settings = replacePin(settings, pin.pkg, pin.version, version);
   plan = updatePlanTables(plan, pin.pkg, pin.version, version);
+  // The README agent table uses the same `npx -y pkg@version` cells.
+  readme = updatePlanTables(readme, pin.pkg, pin.version, version);
   changelog = addChangelogEntry(
     changelog,
     'Changed',
@@ -52,6 +55,7 @@ if (bumps.length === 0) {
 
 writeFileSync(SETTINGS, settings);
 writeFileSync('plan.md', plan);
+writeFileSync('README.md', readme);
 writeFileSync('CHANGELOG.md', changelog);
 
 const title = `chore(deps): bump ${bumps.map((b) => `${b.pkg.split('/').at(-1)} to ${b.to}`).join(', ')} [T13.2]`;

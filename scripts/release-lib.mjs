@@ -46,8 +46,8 @@ export function replacePin(source, pkg, from, to) {
 }
 
 /**
- * Updates the current-version tables of plan.md (§3 commands and §7 dependencies). The log and the
- * notes of past tasks keep the version they were written with.
+ * Updates the current-version tables of plan.md (§3 commands and §7 dependencies) and the agent
+ * table of README.md. The log and the notes of past tasks keep the version they were written with.
  * @param {string} plan
  * @param {string} pkg
  * @param {string} from

@@ -70,6 +70,17 @@ describe('adapter bump (T13.2)', () => {
     ]);
   });
 
+  it('updates the README agent table with the same rule', () => {
+    const readme = readFileSync('README.md', 'utf8');
+    const [pin] = findPins(readFileSync('src/settings/settings.ts', 'utf8'));
+    if (!pin) throw new Error('no pins');
+    const cell = `\`npx -y ${pin.pkg}@${pin.version}\``;
+    expect(readme).toContain(cell);
+    const updated = updatePlanTables(readme, pin.pkg, pin.version, '999.0.0');
+    expect(updated).toContain(`\`npx -y ${pin.pkg}@999.0.0\``);
+    expect(updated).not.toContain(cell);
+  });
+
   it('adds a Changed entry to [Unreleased], replacing an older bump of the same adapter', () => {
     const once = addChangelogEntry(CHANGELOG, 'Changed', '- Codex `@a/x` updated to 1.', '`@a/x`');
     expect(once).toContain(
