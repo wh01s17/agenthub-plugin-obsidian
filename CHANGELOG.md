@@ -4,6 +4,8 @@ Notable changes to AgentHub. Versions follow the release policy in `plan.md` §8
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-12-18
+
 ### Added
 
 - Antigravity CLI support out of the box: a built-in **Antigravity** agent (`agy acp`), enabled by default, also for existing installs. Sign in once with `agy login`.
@@ -211,7 +213,8 @@ Notable changes to AgentHub. Versions follow the release policy in `plan.md` §8
 
 Version 0.0.1 was scaffolding. Version 0.0.2 had a tag and a draft that was later deleted. Neither was a public release.
 
-[Unreleased]: https://github.com/wh01s17/agenthub-plugin-obsidian/compare/0.9.0...HEAD
+[Unreleased]: https://github.com/wh01s17/agenthub-plugin-obsidian/compare/0.10.0...HEAD
+[0.10.0]: https://github.com/wh01s17/agenthub-plugin-obsidian/releases/tag/0.10.0
 [0.9.0]: https://github.com/wh01s17/agenthub-plugin-obsidian/releases/tag/0.9.0
 [0.8.1]: https://github.com/wh01s17/agenthub-plugin-obsidian/releases/tag/0.8.1
 [0.8.0]: https://github.com/wh01s17/agenthub-plugin-obsidian/releases/tag/0.8.0
