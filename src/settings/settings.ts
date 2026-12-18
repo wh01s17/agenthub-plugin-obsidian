@@ -2,6 +2,7 @@
 // Settings are validated field by field so one bad value never resets the rest (plan §4.12).
 
 import { z } from 'zod';
+import { legacyInfo } from '../agents/setupGuides';
 
 export const AgentConfigSchema = z.object({
   id: z.string().min(1),
@@ -139,20 +140,6 @@ export const AGENT_PRESETS: readonly AgentConfig[] = [
     builtin: true,
   },
   {
-    // Disabled: personal Gemini Code Assist accounts are no longer supported by this client (S2).
-    id: 'gemini',
-    label: 'Gemini CLI',
-    enabled: false,
-    transport: 'acp',
-    command: 'gemini',
-    args: ['--acp'],
-    env: {},
-    config: {},
-    installCommand: 'npm i -g @google/gemini-cli',
-    loginCommand: 'gemini',
-    builtin: true,
-  },
-  {
     // ✅ GitHub Copilot CLI 1.0.95 speaks ACP with `--acp` (handshake checked 2026-10-11).
     id: 'copilot',
     label: 'GitHub Copilot',
@@ -178,6 +165,20 @@ export const AGENT_PRESETS: readonly AgentConfig[] = [
     config: {},
     installCommand: 'npm i -g @xai-official/grok',
     loginCommand: 'grok login',
+    builtin: true,
+  },
+  {
+    // Legacy, last and disabled: Google replaced Gemini CLI with Antigravity CLI (T15.6).
+    id: 'gemini',
+    label: 'Gemini CLI',
+    enabled: false,
+    transport: 'acp',
+    command: 'gemini',
+    args: ['--acp'],
+    env: {},
+    config: {},
+    installCommand: 'npm i -g @google/gemini-cli',
+    loginCommand: 'gemini',
     builtin: true,
   },
 ];
@@ -256,6 +257,23 @@ function upgradePinnedAdapter(agent: AgentConfig): AgentConfig {
   return changed ? { ...agent, args: [...preset.args] } : agent;
 }
 
+/** Legacy built-in agents go last (T15.6); the others keep their order. */
+export function legacyLast<T extends Pick<AgentConfig, 'id' | 'builtin'>>(
+  agents: readonly T[],
+): T[] {
+  return [
+    ...agents.filter((agent) => !legacyInfo(agent)),
+    ...agents.filter((agent) => legacyInfo(agent)),
+  ];
+}
+
+/** Where a new custom agent goes: after the current ones but before the legacy ones. */
+export function insertAgent(agents: AgentConfig[], agent: AgentConfig): void {
+  const firstLegacy = agents.findIndex((a) => legacyInfo(a));
+  if (firstLegacy === -1) agents.push(agent);
+  else agents.splice(firstLegacy, 0, agent);
+}
+
 /** New presets that existing installs get enabled, as new installs do (ADR-043). */
 const ENABLED_ON_UPGRADE: ReadonlySet<string> = new Set(['antigravity']);
 
@@ -285,7 +303,9 @@ export function migrate(raw: unknown): AgentHubSettings {
     ...preset,
     enabled: ENABLED_ON_UPGRADE.has(preset.id) && preset.enabled,
   }));
-  const agents = Array.isArray(raw.agents) ? [...savedAgents, ...newPresets] : defaults.agents;
+  const agents = Array.isArray(raw.agents)
+    ? legacyLast([...savedAgents, ...newPresets])
+    : defaults.agents;
 
   const defaultAgentId = field('defaultAgentId');
   return {

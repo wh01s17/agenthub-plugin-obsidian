@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   AGENT_PRESETS,
   defaultSettings,
+  insertAgent,
   migrate,
   newCustomAgent,
   renderInstructions,
@@ -53,13 +54,34 @@ describe('migrate', () => {
       'codex-acp',
       'antigravity',
       'opencode',
-      'gemini',
       'copilot',
       'grok',
+      'gemini',
     ]);
     expect(settings.agents.find((a) => a.id === 'codex-acp')?.enabled).toBe(false);
     // Antigravity is on by default for existing installs too (ADR-043).
     expect(settings.agents.find((a) => a.id === 'antigravity')?.enabled).toBe(true);
+  });
+
+  it('moves Gemini CLI (legacy) after the other agents, keeping their order (T15.6)', () => {
+    const presets = defaultSettings().agents;
+    const gemini = presets.find((a) => a.id === 'gemini');
+    const custom = { ...newCustomAgent([], String), command: 'my-agent' };
+    const others = presets.filter((a) => a.id !== 'gemini');
+    const saved = [others[0], gemini, ...others.slice(1), custom];
+    const ids = migrate({ agents: saved }).agents.map((a) => a.id);
+    expect(ids.at(-1)).toBe('gemini');
+    expect(ids.slice(0, -1)).toEqual([...others.map((a) => a.id), 'custom-1']);
+    expect(defaultSettings().agents.at(-1)?.id).toBe('gemini');
+  });
+
+  it('adds new custom agents before the legacy ones', () => {
+    const agents = defaultSettings().agents;
+    insertAgent(agents, newCustomAgent([], String));
+    expect(agents.map((a) => a.id).slice(-2)).toEqual(['custom-1', 'gemini']);
+    const noLegacy = agents.filter((a) => a.id !== 'gemini');
+    insertAgent(noLegacy, newCustomAgent(['custom-1'], String));
+    expect(noLegacy.at(-1)?.id).toBe('custom-2');
   });
 
   it('keeps Antigravity off once the user turned it off', () => {

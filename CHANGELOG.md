@@ -4,6 +4,11 @@ Notable changes to AgentHub. Versions follow the release policy in `plan.md` §8
 
 ## [Unreleased]
 
+### Changed
+
+
+- Gemini CLI (legacy) moves to the end of the agent list, in settings and in the agent selector. New custom agents are added before it.
+
 ## [0.10.0] - 2026-12-18
 
 ### Added

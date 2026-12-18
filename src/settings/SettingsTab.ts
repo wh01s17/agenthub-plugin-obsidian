@@ -10,7 +10,7 @@ import { guidePlatform, legacyInfo } from '../agents/setupGuides';
 import type { DetectionResult } from '../core/AgentAdapter';
 import { t } from '../i18n';
 import { SetupGuide } from '../ui/components/SetupGuide';
-import { type AgentConfig, type AgentHubSettings, newCustomAgent } from './settings';
+import { type AgentConfig, type AgentHubSettings, insertAgent, newCustomAgent } from './settings';
 
 /** What the tab needs from the plugin; keeps the tab testable and decoupled from `main.ts`. */
 export interface SettingsHost {
@@ -230,7 +230,7 @@ export class AgentHubSettingTab extends PluginSettingTab {
             );
             this.expanded.add(agent.id);
             this.save((s) => {
-              s.agents.push(agent);
+              insertAgent(s.agents, agent);
             }, true);
           }),
         ),
