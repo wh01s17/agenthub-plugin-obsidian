@@ -40,12 +40,12 @@
 
 | Campo | Valor |
 |---|---|
-| Fase actual | **Fase 15 en curso** (Antigravity CLI y guía de instalación, ADR-043); 0.9.0 es la última release. |
-| Próxima tarea | **T15.3**: revisión del usuario en Obsidian (handshake y e2e de `agy acp` ya en verde); luego release 0.10.0. Seguir revisando los PR diarios `bot/bump-adapters`. |
+| Fase actual | **0.10.0 publicada como Latest** (Fase 15: Antigravity CLI, guía de instalación, cuota, logos, Gemini legacy; ADR-043/044). |
+| Próxima tarea | Revisar los PR diarios `bot/bump-adapters` (e2e local) y etiquetar `release`. |
 | Tareas en paralelo posibles | Fase 5 solo si aparece una limitación real de ACP (ADR-025). |
 | Bloqueos | Ninguno. |
-| Última actualización | 2026-12-18 — T15.1–T15.2 (Antigravity y guía de instalación). Claude (Opus 5.5). |
-| Código existente | Núcleo + ACP + UI + contexto de Obsidian (Fases 0–3 cerradas); guardado automático de sesiones con índice/JSONL, debounce, retención y ajustes de historial. Confirmación de modos sin restricciones, Codex en solo lectura y respaldo de opciones Gemini. Rediseño con pastillas de opciones, ajustes de apariencia, opciones persistentes por agente e historial de prompts (0.2.0). Pestañas con varias conversaciones en una vista (Fase 8, 0.3.0–0.4.1). Imágenes en el cuadro de mensaje (Fase 9, 0.5.0). Cola de mensajes y presets Copilot/Grok (Fase 10, 0.6.0). Preset Antigravity (`agy acp`) y guía de instalación por SO para agentes no encontrados (Fase 15). Lint y build pasan (1 aviso intencionado: `display()`, ADR-027); 336 tests pasan, 2 e2e omitidos. Rama `main`. |
+| Última actualización | 2026-12-18 — Release 0.10.0 (Fase 15). Claude (Opus 5.5). |
+| Código existente | Núcleo + ACP + UI + contexto de Obsidian (Fases 0–3 cerradas); guardado automático de sesiones con índice/JSONL, debounce, retención y ajustes de historial. Confirmación de modos sin restricciones, Codex en solo lectura y respaldo de opciones Gemini. Rediseño con pastillas de opciones, ajustes de apariencia, opciones persistentes por agente e historial de prompts (0.2.0). Pestañas con varias conversaciones en una vista (Fase 8, 0.3.0–0.4.1). Imágenes en el cuadro de mensaje (Fase 9, 0.5.0). Cola de mensajes y presets Copilot/Grok (Fase 10, 0.6.0). Preset Antigravity (`agy acp`) y guía de instalación por SO para agentes no encontrados (Fase 15). Lint y build pasan (1 aviso intencionado: `display()`, ADR-027); 347 tests pasan, 2 e2e omitidos. Rama `main`. |
 
 ### 0.2 Protocolo para un agente que retoma el trabajo
 
@@ -1527,7 +1527,7 @@ disponible. Decisión en ADR-043.
   Google del 2026-05-19: Gemini CLI pasa a Antigravity CLI; desde el 2026-06-18 solo con API key de pago). Selector
   «Gemini CLI (legacy)», aviso en el chat con «Usar Antigravity» y enlace al anuncio (`LegacyNotice.tsx`), nota en
   ajustes. *CA:* `setupGuides.test.tsx`, `SettingsTab.test.ts`.
-- [~] **T15.3** Handshake real con `agy acp` (`initialize` + `session/new`, sin prompts) y revisión del usuario en
+- [x] **T15.3** Handshake real con `agy acp` (`initialize` + `session/new`, sin prompts) y revisión del usuario en
   Obsidian; release 0.10.0 (MINOR). ✅ `initialize` con Antigravity CLI 1.6.0 (2026-12-18): ACP v1, `agentInfo`
   «Antigravity ACP Server», `promptCapabilities` imagen/audio/contexto embebido, `loadSession` y `sessionCapabilities`
   resume/load/list/close/fork, `authMethods` `oauth-personal`, `gemini-api-key`, `agent-platform`; sin sesión,
@@ -1535,7 +1535,7 @@ disponible. Decisión en ADR-043.
   ✅ Tras `agy login`, `session/new` da `configOptions` `model` (Gemini Helium, Gemini 4 Hydrogen), `thought_level`
   (low/medium/high/xhigh) y `mode` (`default`, `accept-edits`, `auto`, `plan`; ninguno sin restricciones: `auto`
   pregunta antes de acciones irreversibles), además de `available_commands_update` y `usage_update` (contexto 1 048 576).
-  E2e `AGENTHUB_E2E_AGENTS=antigravity` 2/2 en verde. Falta: revisión del usuario en Obsidian y release.
+  E2e `AGENTHUB_E2E_AGENTS=antigravity` 2/2 en verde. Revisión del usuario aprobada («funciona») y release 0.10.0.
 
 ### Fase 7 — Descartada: modo terminal
 
@@ -2041,3 +2041,4 @@ llegar al límite. No aplica a este plan, a archivos generados (`pnpm-lock.yaml`
 - **2026-12-18 · usuario + Claude (Opus 5.5)** — **T15.4: logos de Antigravity, GitHub Copilot y Grok** a pedido del usuario («faltan los iconos»). SVG de `@lobehub/icons-static-svg` 1.107.0 (MIT): `antigravity-color.svg`, `githubcopilot.svg` y `grok.svg`, convertidos a `LogoData` con un script temporal (sin `<title>`); los ids de la máscara y los filtros de Antigravity reciben el prefijo por instancia como los degradados. `LogoData.fillRule` (también para OpenCode) en lugar del caso especial en `AgentBadge`. ADR-028/037 anotados. 338 tests, lint (1 aviso intencionado) y build en verde. Sin commits.
 - **2026-12-18 · usuario + Claude (Opus 5.5)** — **T15.5: consumo de cuenta de Antigravity** a pedido del usuario («¿no hay manera de ver el uso de Antigravity?»). `agy --help` lista `usage` («Show account quota usage»); `agy usage --json` da grupos de modelos con ventanas (hoy solo la semanal: 97 % restante, reinicio 2026-12-25) en ~3 s y sin llamar al modelo. ADR-044: `antigravityLimits()`, `readCommandJson()` y caché por comando en `main.ts`; el anillo existente lo muestra sin cambios de UI. Probado con el `agy` real mediante un test temporal (borrado). README (funciones y procesos externos) y CHANGELOG. 343 tests, lint (1 aviso intencionado) y build en verde. Sin commits.
 - **2026-12-18 · usuario + Claude (Opus 5.5)** — **Commits de T15.1–T15.5** con push tras cada uno (`2bf2601`, `7afe913`, `be6ba6b`), cada uno con lint, tests y build en verde por separado. **T15.6** a pedido del usuario durante el cierre («faltó algún mensaje en Gemini CLI indicando que es legacy»): verificado en el anuncio oficial de Google (2026-05-19) que Gemini CLI se reemplaza por Antigravity CLI y que desde el 2026-06-18 deja de servir a cuentas personales (gratis, AI Pro/Ultra), solo API keys de pago. Selector, aviso en el chat con botón para cambiar a Antigravity y nota en ajustes; README y CHANGELOG. 347 tests, lint (1 aviso intencionado) y build en verde.
+- **2026-12-18 · usuario + Claude (Opus 5.5)** — **Release 0.10.0 publicada como Latest** con confirmación del usuario («funciona, haz los commits y lanza la release»): https://github.com/wh01s17/agenthub-plugin-obsidian/releases/tag/0.10.0. Fase 15 cerrada. `scripts/release.mjs prepare minor`, enlaces del pie del CHANGELOG, historial de §8.4, `chore(release): 0.10.0 [T15.3]`, tag anotado y push conjunto de `main` y del tag. Lint, 347 tests y build en verde; workflows Release y CI en verde; SHA-256 de `main.js`, `manifest.json` y `styles.css` del borrador iguales al build local; `gh attestation verify main.js` correcto. Notas tomadas del CHANGELOG. Pendiente del usuario: **Check for new releases** en community.obsidian.md.
