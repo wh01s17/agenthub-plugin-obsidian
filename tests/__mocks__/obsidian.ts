@@ -132,10 +132,64 @@ export class ButtonComponent extends BaseComponent {
   }
 }
 export class ExtraButtonComponent extends ButtonComponent {
-  setIcon(_icon: string): this {
+  extraSettingsEl = document.createElement('div');
+  icon = '';
+  tooltip = '';
+  setIcon(icon: string): this {
+    this.icon = icon;
     return this;
   }
-  setTooltip(_tooltip: string): this {
+  setTooltip(tooltip: string): this {
+    this.tooltip = tooltip;
+    return this;
+  }
+}
+
+/** Menu stand-in: records its items; the last one shown is in `__lastMenu()`. */
+export class MenuItem {
+  title = '';
+  icon = '';
+  checked = false;
+  disabled = false;
+  clickHandler: (() => unknown) | undefined;
+  setTitle(title: string): this {
+    this.title = title;
+    return this;
+  }
+  setIcon(icon: string): this {
+    this.icon = icon;
+    return this;
+  }
+  setChecked(checked: boolean): this {
+    this.checked = checked;
+    return this;
+  }
+  setDisabled(disabled: boolean): this {
+    this.disabled = disabled;
+    return this;
+  }
+  onClick(handler: () => unknown): this {
+    this.clickHandler = handler;
+    return this;
+  }
+}
+const shownMenus: Menu[] = [];
+export function __lastMenu(): Menu | null {
+  return shownMenus.at(-1) ?? null;
+}
+export class Menu {
+  items: MenuItem[] = [];
+  addItem(cb: (item: MenuItem) => unknown): this {
+    const item = new MenuItem();
+    cb(item);
+    this.items.push(item);
+    return this;
+  }
+  addSeparator(): this {
+    return this;
+  }
+  showAtMouseEvent(_event: MouseEvent): this {
+    shownMenus.push(this);
     return this;
   }
 }
@@ -172,8 +226,12 @@ export class Setting extends FluentThenable {
     cb(new ButtonComponent());
     return this;
   }
+  extraButtons: ExtraButtonComponent[] = [];
   addExtraButton(cb: (component: ExtraButtonComponent) => unknown): this {
-    cb(new ExtraButtonComponent());
+    const button = new ExtraButtonComponent();
+    cb(button);
+    this.extraButtons.push(button);
+    this.settingEl.append(button.extraSettingsEl);
     return this;
   }
   addText(cb: (component: TextComponent) => unknown): this {

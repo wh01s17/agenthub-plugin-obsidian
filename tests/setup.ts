@@ -21,6 +21,9 @@ if (typeof HTMLElement !== 'undefined' && !('createEl' in HTMLElement.prototype)
   ) {
     return this.createEl('div', o);
   };
+  proto.toggleClass = function (this: HTMLElement, cls: string, value: boolean) {
+    this.classList.toggle(cls, value);
+  };
   proto.createSpan = function (
     this: { createEl: (tag: string, o?: Info) => HTMLElement },
     o?: Info,

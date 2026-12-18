@@ -1,5 +1,6 @@
 import type { App, Plugin } from 'obsidian';
-import { __resetThenCalls, __thenCalls } from '../__mocks__/obsidian';
+import { __lastMenu, __resetThenCalls, __thenCalls } from '../__mocks__/obsidian';
+import { fireEvent } from '@testing-library/preact';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { type AgentHubSettings, defaultSettings } from '../../src/settings/settings';
 import { AgentHubSettingTab, type SettingsHost } from '../../src/settings/SettingsTab';
@@ -19,7 +20,7 @@ function makeTab() {
     redetectAgents: vi.fn(),
   };
   const tab = new AgentHubSettingTab({} as App, {} as Plugin, host);
-  return { tab, detectAgent };
+  return { tab, detectAgent, settings };
 }
 
 describe('AgentHubSettingTab', () => {
@@ -102,5 +103,33 @@ describe('declarative settings (T6.7)', () => {
     ]) {
       expect(text).toContain(name);
     }
+  });
+});
+
+describe('default agent from the settings (T16.1)', () => {
+  function shownTab() {
+    const made = makeTab();
+    made.tab.display();
+    return made;
+  }
+  const agentRow = (tab: AgentHubSettingTab, label: string) =>
+    [...tab.containerEl.children].find((el) => el.firstElementChild?.textContent === label) as
+      HTMLElement | undefined;
+
+  it('offers no star buttons: the dropdown and the right-click menu are enough', () => {
+    const { tab } = shownTab();
+    expect(tab.containerEl.querySelector('[aria-pressed]')).toBeNull();
+  });
+
+  it('right-clicking an agent row makes it the default', async () => {
+    const { tab, settings } = shownTab();
+    const codex = agentRow(tab, 'Codex');
+    if (!codex) throw new Error('no row');
+    fireEvent.contextMenu(codex);
+    const [item] = __lastMenu()?.items ?? [];
+    expect(item).toMatchObject({ title: 'Set as default agent', checked: false });
+    item?.clickHandler?.();
+    await Promise.resolve();
+    expect(settings.defaultAgentId).toBe('codex-acp');
   });
 });

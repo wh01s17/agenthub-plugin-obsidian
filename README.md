@@ -129,7 +129,7 @@ Back up your vault or keep it under version control before allowing an agent to 
 - Type **`@`** to mention a note, file, or folder (mentioned images are sent as images), or **`/`** at the start of a message to autocomplete commands. **`$`** completes skills from agents that name them that way (Codex).
 - AgentHub's own commands: **`/new`** (or `/clear`), **`/resume`**, **`/export`**, **`/help`**, **`/model`** / **`/mode`** (`/model opus` sets it directly), and **`/skills`** (pick one of Codex's skills). A command the agent announces with the same name goes to the agent, except `/model`, `/mode` and `/skills` typed alone, which open AgentHub's menu.
 - Use the **clock icon** for session history and the **pencil icon** for a new session in the current tab.
-- Use **`+`** in the tab bar at the top of the view to open another tab with the default agent. Double-click a tab to rename it, and close it with **×** or the middle mouse button; closing a tab stops its agent (the conversation stays in history). Sessions opened from history get their own tab, and your tabs reopen after restarting Obsidian.
+- Use **`+`** in the tab bar at the top of the view to open another tab with the default agent. To change the default agent, open the agent list and right-click an agent (it does not switch to it), or right-click an agent in settings; the list shows "default" at the right of that agent. Double-click a tab to rename it, and close it with **×** or the middle mouse button; closing a tab stops its agent (the conversation stays in history). Sessions opened from history get their own tab, and your tabs reopen after restarting Obsidian.
 
 Commands have no default keyboard shortcuts. Assign them under **Settings → Hotkeys**.
 

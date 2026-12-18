@@ -305,16 +305,24 @@ export const en = {
     'Installed but still not found? Add the folder that contains `{command}` under Environment → Extra PATH folders.',
   setupBinDirs: 'The installer usually puts it in: {dirs}',
   setupDocs: 'Official installation guide',
-  agentNotInstalled: '{agent} (not installed)',
 
   // Legacy agents (T15.6)
-  agentLegacy: '{agent} (legacy)',
-  agentLegacyNotInstalled: '{agent} (legacy, not installed)',
   legacyTitle: '{agent} is legacy',
   legacyBody:
     'Google replaced it with {replacement}. Since 18 June 2026 it no longer works with personal Google accounts (free, AI Pro or Ultra), only with a paid Gemini API key.',
   legacySwitch: 'Use {replacement}',
   legacyLink: 'Google announcement',
+
+  // Agent tags in the selector and default agent (T16.1)
+  agentTagged: '{agent} ({tags})',
+  agentTagDefault: 'default',
+  agentTagLegacy: 'legacy',
+  agentTagNotInstalled: 'not installed',
+  setDefaultAgent: 'Set as default agent',
+  isDefaultAgent: 'Default agent',
+  noticeDefaultAgent: '{agent} is now the default agent.',
+  agentSelectHint: 'Right-click an agent to make it the default.',
+  agentPickerLabel: 'Agent: {agent}',
 };
 
 export type Messages = typeof en;

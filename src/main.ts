@@ -284,6 +284,18 @@ export default class AgentHubPlugin extends Plugin implements SettingsHost, View
     return this.agents.detect(id);
   }
 
+  setDefaultAgent(agentId: string): void {
+    const agent = this.agents.config(agentId);
+    if (!agent?.enabled || this.settings.defaultAgentId === agent.id) return;
+    this.run(
+      this.updateSettings((s) => {
+        s.defaultAgentId = agent.id;
+      }).then(() => {
+        new Notice(t('noticeDefaultAgent', { agent: agent.label }));
+      }),
+    );
+  }
+
   redetectAgents(): void {
     this.loginShell.invalidate();
     this.agents.invalidate();

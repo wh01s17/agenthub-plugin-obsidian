@@ -61,6 +61,9 @@ export function makeViewHost(
     history: store,
     openSettings: vi.fn(),
     redetectAgents: vi.fn(() => agents.invalidate()),
+    setDefaultAgent: vi.fn((agentId: string) => {
+      merged.defaultAgentId = agentId;
+    }),
     exportSession: vi.fn(() => Promise.resolve()),
     workingDirectory: () => '/vault',
   };

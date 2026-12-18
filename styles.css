@@ -59,7 +59,6 @@
 }
 
 .agenthub-agent-select {
-  flex: 1;
   min-width: 0;
   height: 28px;
   border-radius: var(--radius-m);
@@ -2056,4 +2055,83 @@
 
 .agenthub-settings-legacy strong {
   font-weight: var(--font-semibold);
+}
+
+/* Agent selector with its own list (T16.1): tags such as "Default" aligned to the right. */
+.agenthub-agent-picker {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+
+.agenthub-app button.agenthub-agent-select {
+  width: 100%;
+  justify-content: flex-start;
+  text-align: start;
+}
+
+.agenthub-agent-select-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.agenthub-agent-menu {
+  position: absolute;
+  top: calc(100% + var(--size-4-1));
+  left: 0;
+  right: 0;
+  z-index: var(--layer-popover);
+  max-height: 22rem;
+  overflow-y: auto;
+  padding: var(--size-4-1);
+  border: var(--border-width) solid var(--agenthub-border);
+  border-radius: var(--radius-m);
+  background: var(--agenthub-surface);
+  box-shadow: var(--shadow-l);
+}
+
+.agenthub-agent-item .agenthub-agent-badge {
+  flex: none;
+}
+
+.agenthub-agent-item .agenthub-panel-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.agenthub-agent-tags {
+  display: flex;
+  flex: none;
+  gap: var(--size-4-1);
+  margin-left: auto;
+}
+
+.agenthub-agent-tag {
+  color: var(--text-faint);
+  font-size: var(--font-ui-smaller);
+}
+
+.agenthub-agent-tag.is-default {
+  color: var(--agenthub-accent);
+  font-weight: var(--font-medium);
+}
+
+.agenthub-agent-tag.is-legacy {
+  color: var(--text-warning);
+}
+
+.agenthub-agent-item .agenthub-panel-check {
+  flex: none;
+}
+
+.agenthub-agent-menu-hint {
+  padding: var(--size-4-1) var(--size-4-2) 2px;
+  border-top: var(--border-width) solid var(--background-modifier-border);
+  margin-top: var(--size-4-1);
+  color: var(--text-faint);
+  font-size: var(--font-ui-smaller);
 }

@@ -218,6 +218,8 @@ function ChatView(props: AppProps & { session: ChatSession }) {
       <Header
         agents={enabledAgents}
         unavailable={unavailable}
+        defaultAgentId={settings.defaultAgentId}
+        onSetDefault={(agentId) => host.setDefaultAgent(agentId)}
         agentId={state.agentId}
         configOptions={state.configOptions}
         busy={busy}

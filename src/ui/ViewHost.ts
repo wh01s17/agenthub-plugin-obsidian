@@ -23,6 +23,8 @@ export interface ViewHost {
   openSettings(): void;
   /** Forgets cached agent detections, e.g. after the user installs one (ADR-043). */
   redetectAgents(): void;
+  /** Makes an agent the default for new tabs (T16.1). */
+  setDefaultAgent(agentId: string): void;
   /** Writes the session as a Markdown note and opens it (T4.4). */
   exportSession(state: SessionViewState): Promise<void>;
   /** Absolute working directory for new sessions (for display). */

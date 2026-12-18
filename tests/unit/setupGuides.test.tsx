@@ -94,8 +94,9 @@ describe('missing agent in the chat (ADR-043)', () => {
     const { host, sessions } = makeViewHost(script, {}, undefined, ['agy']);
     const session = sessions.create('claude-acp') ?? null;
     render(<App host={host} session={session} onAgentChange={vi.fn()} onNewSession={vi.fn()} />);
-    await screen.findByRole('option', { name: 'Antigravity (not installed)' });
-    expect(screen.getByRole('option', { name: 'Claude Code' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Agent: Claude Code' }));
+    await screen.findByRole('menuitemradio', { name: 'Antigravity (not installed)' });
+    expect(screen.getByRole('menuitemradio', { name: 'Claude Code (default)' })).toBeTruthy();
     expect(screen.queryByText(/is not available/)).toBeNull();
   });
 
@@ -140,8 +141,9 @@ describe('legacy agents (T15.6)', () => {
         onOpenSettings={vi.fn()}
       />,
     );
-    expect(screen.getByRole('option', { name: 'Gemini CLI (legacy)' })).toBeTruthy();
-    expect(screen.getByRole('option', { name: 'Antigravity (not installed)' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Agent: Gemini CLI' }));
+    expect(screen.getByRole('menuitemradio', { name: 'Gemini CLI (legacy)' })).toBeTruthy();
+    expect(screen.getByRole('menuitemradio', { name: 'Antigravity (not installed)' })).toBeTruthy();
   });
 
   it('explains why and offers the replacement', () => {

@@ -1,5 +1,6 @@
 import {
   type App,
+  Menu,
   PluginSettingTab,
   requireApiVersion,
   Setting,
@@ -254,6 +255,7 @@ export class AgentHubSettingTab extends PluginSettingTab {
             if (result.status === 'missing') renderSetupGuide(row.descEl, agent);
           });
         }
+        if (agent.enabled) this.addDefaultAgentMenu(row, agent);
         row.addToggle((toggle) =>
           toggle.setValue(agent.enabled).onChange((enabled) =>
             this.save((s) => {
@@ -287,6 +289,29 @@ export class AgentHubSettingTab extends PluginSettingTab {
         }
       },
     };
+  }
+
+  /** Right-click menu to make an enabled agent the default (T16.1). */
+  private addDefaultAgentMenu(row: Setting, agent: AgentConfig): void {
+    const isDefault = this.host.settings.defaultAgentId === agent.id;
+    const makeDefault = () => {
+      if (isDefault) return;
+      this.save((s) => {
+        s.defaultAgentId = agent.id;
+      }, true);
+    };
+    row.settingEl.addEventListener('contextmenu', (event) => {
+      event.preventDefault();
+      const menu = new Menu();
+      menu.addItem((item) => {
+        item
+          .setTitle(isDefault ? t('isDefaultAgent') : t('setDefaultAgent'))
+          .setIcon('star')
+          .setChecked(isDefault)
+          .onClick(makeDefault);
+      });
+      menu.showAtMouseEvent(event);
+    });
   }
 
   private agentDetailRows(agent: AgentConfig, index: number): Row[] {

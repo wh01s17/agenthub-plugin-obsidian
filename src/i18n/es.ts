@@ -305,14 +305,22 @@ export const es: Messages = {
     '¿Está instalado y sigue sin encontrarse? Añade la carpeta que contiene `{command}` en Entorno → Carpetas extra de PATH.',
   setupBinDirs: 'El instalador suele dejarlo en: {dirs}',
   setupDocs: 'Guía oficial de instalación',
-  agentNotInstalled: '{agent} (no instalado)',
 
   // Agentes legacy (T15.6)
-  agentLegacy: '{agent} (legacy)',
-  agentLegacyNotInstalled: '{agent} (legacy, no instalado)',
   legacyTitle: '{agent} es legacy',
   legacyBody:
     'Google lo reemplazó por {replacement}. Desde el 18 de junio de 2026 ya no funciona con cuentas personales de Google (gratis, AI Pro o Ultra), solo con una API key de pago de Gemini.',
   legacySwitch: 'Usar {replacement}',
   legacyLink: 'Anuncio de Google',
+
+  // Etiquetas de agentes en el selector y agente por defecto (T16.1)
+  agentTagged: '{agent} ({tags})',
+  agentTagDefault: 'predeterminado',
+  agentTagLegacy: 'legacy',
+  agentTagNotInstalled: 'no instalado',
+  setDefaultAgent: 'Usar como agente por defecto',
+  isDefaultAgent: 'Agente por defecto',
+  noticeDefaultAgent: '{agent} es ahora el agente por defecto.',
+  agentSelectHint: 'Clic derecho en un agente para dejarlo por defecto.',
+  agentPickerLabel: 'Agente: {agent}',
 };

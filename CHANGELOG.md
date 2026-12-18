@@ -4,6 +4,11 @@ Notable changes to AgentHub. Versions follow the release policy in `plan.md` §8
 
 ## [Unreleased]
 
+### Added
+
+- Choose the default agent quickly: in the chat's agent list, right-click an agent to make it the default without switching to it; the list shows "Default" at the right of that agent (and "legacy" or "not installed" where they apply). In settings, right-click an agent or use the default agent dropdown.
+- The agent selector is now AgentHub's own list, with each agent's logo, instead of the system dropdown.
+
 ## [0.11.1] - 2026-12-18
 
 ### Changed

@@ -50,14 +50,13 @@ describe('Header (T2.9)', () => {
     );
     expect(screen.getByRole('status').textContent).toBe('Unrestricted mode: agent-full-access');
   });
-  it('exposes the agent and its config options as labelled selects', () => {
+  it('exposes the agent picker and the config options with labels', () => {
     const handlers = renderHeader();
     fireEvent.change(screen.getByRole('combobox', { name: 'Mode' }), { target: { value: 'plan' } });
     expect(handlers.onConfigChange).toHaveBeenCalledWith('mode', 'plan');
 
-    fireEvent.change(screen.getByRole('combobox', { name: 'Agent' }), {
-      target: { value: 'codex-acp' },
-    });
+    fireEvent.click(screen.getByRole('button', { name: 'Agent: Claude Code' }));
+    fireEvent.click(screen.getByRole('menuitemradio', { name: 'Codex' }));
     expect(handlers.onAgentChange).toHaveBeenCalledWith('codex-acp');
 
     fireEvent.click(screen.getByRole('button', { name: 'New session' }));
