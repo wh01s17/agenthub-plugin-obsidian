@@ -4,10 +4,11 @@ Notable changes to AgentHub. Versions follow the release policy in `plan.md` §8
 
 ## [Unreleased]
 
+## [0.11.0] - 2026-12-18
+
 ### Changed
 
 - Custom agents you set up for Antigravity before 0.10.0 (`agy acp` with any path, wrapped in `cmd /c`, `sh -c` or `powershell -c`, or community adapters such as `agy-agent-acp`, `google-antigravity-acp`, or `agy-acp`) become the built-in **Antigravity** agent automatically. Extra `agy acp` flags, environment variables, saved options, the enabled state, the default agent, and their place in the list carry over, and their saved sessions still open. Paths in standard folders become a plain `agy` so settings synced between Windows, macOS, and Linux keep working. `wsl agy acp` is left as is.
-
 - Gemini CLI (legacy) moves to the end of the agent list, in settings and in the agent selector. New custom agents are added before it.
 
 ## [0.10.0] - 2026-12-18
@@ -219,7 +220,8 @@ Notable changes to AgentHub. Versions follow the release policy in `plan.md` §8
 
 Version 0.0.1 was scaffolding. Version 0.0.2 had a tag and a draft that was later deleted. Neither was a public release.
 
-[Unreleased]: https://github.com/wh01s17/agenthub-plugin-obsidian/compare/0.10.0...HEAD
+[Unreleased]: https://github.com/wh01s17/agenthub-plugin-obsidian/compare/0.11.0...HEAD
+[0.11.0]: https://github.com/wh01s17/agenthub-plugin-obsidian/releases/tag/0.11.0
 [0.10.0]: https://github.com/wh01s17/agenthub-plugin-obsidian/releases/tag/0.10.0
 [0.9.0]: https://github.com/wh01s17/agenthub-plugin-obsidian/releases/tag/0.9.0
 [0.8.1]: https://github.com/wh01s17/agenthub-plugin-obsidian/releases/tag/0.8.1
