@@ -1,4 +1,4 @@
-// Account usage limits (plan T12, ADR-040): the 5-hour and weekly windows, from what each agent reports.
+// Account usage limits (plan T12, ADR-040, ADR-044): the 5-hour and weekly windows, from what each agent reports.
 // Pure parsing of the agents' formats; fetching lives in the adapters and the plugin.
 
 import type { LimitWindow, RateLimits } from './types';
@@ -60,6 +60,40 @@ export function codexLimits(result: unknown): RateLimits | null {
   return compact(found);
 }
 
+/**
+ * Antigravity (`agy usage --json`, ADR-044): `command.data.groups[].buckets[]` with `window`
+ * (`weekly`…), `remaining_fraction` and an ISO `reset_time` (✅ verified with agy 1.6.0, 2026-12-18).
+ * Each model group has its own limit; the most used group wins, as it is the one that stops you.
+ */
+export function antigravityLimits(result: unknown): RateLimits | null {
+  const command = isObject(result) ? result.command : undefined;
+  const data = isObject(command) ? command.data : undefined;
+  const groups = isObject(data) && Array.isArray(data.groups) ? data.groups : [];
+  const found: RateLimits = {};
+  const keep = (key: keyof RateLimits, window: LimitWindow) => {
+    const current = found[key];
+    if (!current || window.usedPercent > current.usedPercent) found[key] = window;
+  };
+  for (const group of groups) {
+    const buckets = isObject(group) && Array.isArray(group.buckets) ? group.buckets : [];
+    for (const bucket of buckets) {
+      if (!isObject(bucket)) continue;
+      const remaining = num(bucket.remaining_fraction);
+      if (remaining === undefined) continue;
+      const reset =
+        typeof bucket.reset_time === 'string' ? Date.parse(bucket.reset_time) : Number.NaN;
+      const window: LimitWindow = {
+        usedPercent: clamp((1 - remaining) * 100),
+        resetsAt: Number.isNaN(reset) ? undefined : reset,
+      };
+      const kind = typeof bucket.window === 'string' ? bucket.window.toLowerCase() : '';
+      if (kind.includes('week')) keep('weekly', window);
+      else if (/^(5h|five[_-]?hours?|5[_-]?hours?)$/.test(kind)) keep('fiveHour', window);
+    }
+  }
+  return compact(found);
+}
+
 function compact(limits: RateLimits): RateLimits | null {
   const out: RateLimits = {};
   if (limits.fiveHour) out.fiveHour = limits.fiveHour;
@@ -75,6 +109,12 @@ export function isCodexCommand(command: string, args: readonly string[]): boolea
     const base = name(part).replace(/\.(exe|cmd)$/i, '');
     return base === 'codex' || /(^|\/)codex-acp(@|$)/.test(part) || base === 'codex-acp';
   });
+}
+
+/** Whether an agent command runs the Antigravity CLI (`agy`), whose limits come from `agy usage`. */
+export function isAntigravityCommand(command: string): boolean {
+  const base = command.slice(Math.max(command.lastIndexOf('/'), command.lastIndexOf('\\')) + 1);
+  return base.replace(/\.(exe|cmd)$/i, '') === 'agy';
 }
 
 /** Shares one reading among sessions and callers for `ttlMs` (limits belong to the account). */

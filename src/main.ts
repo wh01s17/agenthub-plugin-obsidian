@@ -11,7 +11,13 @@ import { installerBinDirs } from './agents/setupGuides';
 import { AGENTHUB_ICON, VIEW_TYPE_AGENTHUB } from './constants';
 import type { DetectionResult, SessionOptions } from './core/AgentAdapter';
 import type { SelectionRef } from './core/PromptBuilder';
-import { codexLimits, isCodexCommand, LimitsCache } from './core/limits';
+import {
+  antigravityLimits,
+  codexLimits,
+  isAntigravityCommand,
+  isCodexCommand,
+  LimitsCache,
+} from './core/limits';
 import type { RateLimits, SessionViewState } from './core/types';
 import { SessionManager } from './core/SessionManager';
 import { EditConflictWatcher } from './core/EditConflicts';
@@ -21,6 +27,7 @@ import { openPluginSettings } from './host/openSettings';
 import { t } from './i18n';
 import { CommandResolver, type ResolvedCommand } from './process/BinaryResolver';
 import { readCodexRateLimits } from './process/codexLimits';
+import { readCommandJson } from './process/commandJson';
 import { ProcessRegistry } from './process/ProcessRunner';
 import { LoginShellEnv } from './process/ShellEnv';
 import {
@@ -132,6 +139,8 @@ export default class AgentHubPlugin extends Plugin implements SettingsHost, View
     });
     return codexLimits(result);
   });
+  /** Antigravity's account quota via `agy usage --json` (ADR-044), shared for a minute. */
+  private readonly antigravityLimits = new Map<string, LimitsCache>();
 
   override async onload(): Promise<void> {
     this.settings = migrate(await this.loadData());
@@ -361,13 +370,36 @@ export default class AgentHubPlugin extends Plugin implements SettingsHost, View
     };
   }
 
-  /** Codex's account limits via `codex app-server` (ADR-040); other agents report theirs in a turn. */
+  /**
+   * Account limits read outside the turn: Codex via `codex app-server` (ADR-040), Antigravity via
+   * `agy usage --json` (ADR-044). Claude reports its own inside the turn.
+   */
   private readLimits(agentId: string): Promise<RateLimits | null> {
     const agent = this.agents.config(agentId);
-    if (!this.settings.showUsage || !agent || !isCodexCommand(agent.command, agent.args)) {
-      return Promise.resolve(null);
+    if (!this.settings.showUsage || !agent) return Promise.resolve(null);
+    if (isCodexCommand(agent.command, agent.args)) return this.codexLimits.get();
+    if (isAntigravityCommand(agent.command)) return this.antigravityCache(agent.command).get();
+    return Promise.resolve(null);
+  }
+
+  private antigravityCache(command: string): LimitsCache {
+    let cache = this.antigravityLimits.get(command);
+    if (!cache) {
+      cache = new LimitsCache(async () => {
+        const agy = await this.resolveCommand(command);
+        if (!agy) return null;
+        const result = await readCommandJson({
+          command: agy.path,
+          args: ['usage', '--json'],
+          env: agy.env,
+          cwd: this.workingDirectory(),
+          registry: this.processes,
+        });
+        return antigravityLimits(result);
+      });
+      this.antigravityLimits.set(command, cache);
     }
-    return this.codexLimits.get();
+    return cache;
   }
 
   /** Built per call so PATH settings apply immediately (ADR-017). */

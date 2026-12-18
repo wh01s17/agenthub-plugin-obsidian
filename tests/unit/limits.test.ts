@@ -1,5 +1,12 @@
 import { describe, expect, it, vi } from 'vitest';
-import { claudeLimits, codexLimits, isCodexCommand, LimitsCache } from '../../src/core/limits';
+import {
+  antigravityLimits,
+  claudeLimits,
+  codexLimits,
+  isAntigravityCommand,
+  isCodexCommand,
+  LimitsCache,
+} from '../../src/core/limits';
 
 describe('claudeLimits (ADR-040)', () => {
   it('reads both unified windows as percentages with resets in milliseconds', () => {
@@ -81,5 +88,43 @@ describe('LimitsCache', () => {
   it('turns a failed reading into null', async () => {
     const cache = new LimitsCache(() => Promise.reject(new Error('no codex')));
     expect(await cache.get()).toBeNull();
+  });
+});
+
+describe('antigravityLimits (ADR-044)', () => {
+  const usage = (buckets: unknown[][]) => ({
+    command: { data: { groups: buckets.map((b) => ({ buckets: b })) } },
+  });
+
+  it('turns the remaining fraction into a used percent and keeps the most used group', () => {
+    const limits = antigravityLimits(
+      usage([
+        [{ window: 'weekly', remaining_fraction: 0.75, reset_time: '2026-12-25T17:47:17Z' }],
+        [{ window: 'weekly', remaining_fraction: 0.4 }],
+      ]),
+    );
+    expect(limits).toEqual({ weekly: { usedPercent: 60, resetsAt: undefined } });
+  });
+
+  it('reads a five-hour window and ignores unknown ones', () => {
+    expect(
+      antigravityLimits(
+        usage([
+          [
+            { window: 'five_hour', remaining_fraction: 0.9 },
+            { window: 'daily', remaining_fraction: 0.1 },
+          ],
+        ]),
+      )?.fiveHour?.usedPercent,
+    ).toBeCloseTo(10);
+    expect(antigravityLimits(usage([[{ window: 'daily', remaining_fraction: 0.1 }]]))).toBeNull();
+    expect(antigravityLimits({ status: 'ERROR' })).toBeNull();
+  });
+
+  it('recognises the agy command', () => {
+    expect(isAntigravityCommand('agy')).toBe(true);
+    expect(isAntigravityCommand('/home/u/.local/bin/agy')).toBe(true);
+    expect(isAntigravityCommand('C:\\Users\\u\\AppData\\Local\\agy\\bin\\agy.exe')).toBe(true);
+    expect(isAntigravityCommand('npx')).toBe(false);
   });
 });
