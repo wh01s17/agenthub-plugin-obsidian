@@ -4,9 +4,11 @@ Notable changes to AgentHub. Versions follow the release policy in `plan.md` §8
 
 ## [Unreleased]
 
+## [0.12.0] - 2026-12-18
+
 ### Added
 
-- Choose the default agent quickly: in the chat's agent list, right-click an agent to make it the default without switching to it; the list shows "Default" at the right of that agent (and "legacy" or "not installed" where they apply). In settings, right-click an agent or use the default agent dropdown.
+- Choose the default agent quickly: in the chat's agent list, right-click an agent to make it the default without switching to it; the list shows "default" at the right of that agent (and "legacy" or "not installed" where they apply). In settings, right-click an agent or use the default agent dropdown.
 - The agent selector is now AgentHub's own list, with each agent's logo, instead of the system dropdown.
 
 ## [0.11.1] - 2026-12-18
@@ -232,7 +234,9 @@ Notable changes to AgentHub. Versions follow the release policy in `plan.md` §8
 
 Version 0.0.1 was scaffolding. Version 0.0.2 had a tag and a draft that was later deleted. Neither was a public release.
 
-[Unreleased]: https://github.com/wh01s17/agenthub-plugin-obsidian/compare/0.11.0...HEAD
+[Unreleased]: https://github.com/wh01s17/agenthub-plugin-obsidian/compare/0.12.0...HEAD
+[0.12.0]: https://github.com/wh01s17/agenthub-plugin-obsidian/releases/tag/0.12.0
+[0.11.1]: https://github.com/wh01s17/agenthub-plugin-obsidian/releases/tag/0.11.1
 [0.11.0]: https://github.com/wh01s17/agenthub-plugin-obsidian/releases/tag/0.11.0
 [0.10.0]: https://github.com/wh01s17/agenthub-plugin-obsidian/releases/tag/0.10.0
 [0.9.0]: https://github.com/wh01s17/agenthub-plugin-obsidian/releases/tag/0.9.0
