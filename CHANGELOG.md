@@ -4,6 +4,8 @@ Notable changes to AgentHub. Versions follow the release policy in `plan.md` §8
 
 ## [Unreleased]
 
+## [0.11.1] - 2026-12-18
+
 ### Changed
 
 - Codex adapter (`@agentclientprotocol/codex-acp`) updated to 2.16.1.
