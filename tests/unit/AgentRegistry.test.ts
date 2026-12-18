@@ -31,6 +31,7 @@ describe('AgentRegistry', () => {
     expect(registry.enabled().map((a) => a.id)).toEqual([
       'claude-acp',
       'codex-acp',
+      'antigravity',
       'opencode',
       'copilot',
       'grok',

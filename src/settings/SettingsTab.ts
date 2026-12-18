@@ -5,8 +5,11 @@ import {
   Setting,
   type SettingDefinitionItem,
 } from 'obsidian';
+import { h, render } from 'preact';
+import { guidePlatform } from '../agents/setupGuides';
 import type { DetectionResult } from '../core/AgentAdapter';
 import { t } from '../i18n';
+import { SetupGuide } from '../ui/components/SetupGuide';
 import { type AgentConfig, type AgentHubSettings, newCustomAgent } from './settings';
 
 /** What the tab needs from the plugin; keeps the tab testable and decoupled from `main.ts`. */
@@ -62,6 +65,13 @@ export function describeDetection(result: DetectionResult): string {
     case 'error':
       return t('settingsAgentError', { message: result.message ?? '' });
   }
+}
+
+/** Collapsible install instructions under an agent whose command was not found (ADR-043). */
+function renderSetupGuide(parent: HTMLElement, agent: AgentConfig): void {
+  const details = parent.createEl('details', { cls: 'agenthub-settings-setup' });
+  details.createEl('summary', { text: t('setupShowGuide') });
+  render(h(SetupGuide, { agent, platform: guidePlatform(process.platform) }), details.createDiv());
 }
 
 /** Appearance settings shown as a dropdown. */
@@ -223,6 +233,7 @@ export class AgentHubSettingTab extends PluginSettingTab {
           // from a promise callback makes the promise adopt it forever and freezes the app.
           void this.host.detectAgent(agent.id).then((result) => {
             row.setDesc(describeDetection(result));
+            if (result.status === 'missing') renderSetupGuide(row.descEl, agent);
           });
         }
         row.addToggle((toggle) =>

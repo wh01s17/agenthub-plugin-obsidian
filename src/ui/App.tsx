@@ -1,6 +1,8 @@
 import { Notice } from 'obsidian';
 import type { ComponentChildren } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
+import { guidePlatform } from '../agents/setupGuides';
+import type { DetectionResult } from '../core/AgentAdapter';
 import type { ChatSession } from '../core/ChatSession';
 import {
   clientCommands,
@@ -25,6 +27,7 @@ import { HistoryPanel } from './components/HistoryPanel';
 import { LimitsRing } from './components/LimitsRing';
 import { Header } from './components/Header';
 import { MessageList } from './components/MessageList';
+import { AgentSetupNotice } from './components/SetupGuide';
 import { StatusBar } from './components/StatusBar';
 import { agentIdentity } from './agentIdentity';
 import { useSessionState } from './hooks';
@@ -115,6 +118,31 @@ function useActiveNotePath(host: ViewHost): string | null {
   return path;
 }
 
+/** Detection result per agent id; `version` changes to look again (ADR-043). */
+function useDetections(
+  host: ViewHost,
+  ids: readonly string[],
+  version: number,
+): Record<string, DetectionResult> {
+  const [results, setResults] = useState<Record<string, DetectionResult>>({});
+  const key = ids.join('\n');
+  useEffect(() => {
+    let alive = true;
+    for (const id of key.split('\n').filter(Boolean)) {
+      host.agents
+        .detect(id)
+        .then((result) => {
+          if (alive) setResults((previous) => ({ ...previous, [id]: result }));
+        })
+        .catch(() => undefined);
+    }
+    return () => {
+      alive = false;
+    };
+  }, [host, key, version]);
+  return results;
+}
+
 /** Appearance settings as data attributes; `styles.css` does the rest (ADR-032). */
 export function appearanceAttributes(settings: ViewHost['settings']): Record<string, string> {
   return {
@@ -139,6 +167,21 @@ function ChatView(props: AppProps & { session: ChatSession }) {
   const onConfigChange = (id: string, value: string) => void session.setConfigOption(id, value);
   const client = clientCommands(state.commands, state.configOptions, Boolean(history));
   const [openRequest, setOpenRequest] = useState<{ optionId: string; n: number } | null>(null);
+  const enabledAgents = host.agents.enabled();
+  const [detectVersion, setDetectVersion] = useState(0);
+  const detections = useDetections(
+    host,
+    enabledAgents.map((agent) => agent.id),
+    detectVersion,
+  );
+  const unavailable = new Set(
+    Object.keys(detections).filter((id) => detections[id]?.status === 'missing'),
+  );
+  const currentAgent = host.agents.config(state.agentId);
+  const redetect = () => {
+    host.redetectAgents();
+    setDetectVersion((n) => n + 1);
+  };
 
   /** Commands AgentHub runs instead of the agent (ADR-038); `/help` stays in the composer. */
   const runClientCommand = (command: ClientCommand, args: string) => {
@@ -170,7 +213,8 @@ function ChatView(props: AppProps & { session: ChatSession }) {
     >
       {props.tabBar}
       <Header
-        agents={host.agents.enabled()}
+        agents={enabledAgents}
+        unavailable={unavailable}
         agentId={state.agentId}
         configOptions={state.configOptions}
         busy={busy}
@@ -182,6 +226,13 @@ function ChatView(props: AppProps & { session: ChatSession }) {
         onOpenSettings={() => host.openSettings()}
         onOpenHistory={history ? () => setShowHistory((open) => !open) : undefined}
       />
+      {currentAgent && unavailable.has(currentAgent.id) && (
+        <AgentSetupNotice
+          agent={currentAgent}
+          platform={guidePlatform(process.platform)}
+          onRedetect={redetect}
+        />
+      )}
       {showHistory && history ? (
         <HistoryPanel
           history={history}

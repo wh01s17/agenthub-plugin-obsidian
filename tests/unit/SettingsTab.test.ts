@@ -32,9 +32,27 @@ describe('AgentHubSettingTab', () => {
     await new Promise((resolve) => setTimeout(resolve, 20));
 
     expect(__thenCalls()).toBe(0);
-    expect(detectAgent).toHaveBeenCalledTimes(5); // enabled presets only
+    expect(detectAgent).toHaveBeenCalledTimes(6); // enabled presets only
     expect(tab.containerEl.textContent).toContain('Available: /bin/npx');
     expect(tab.containerEl.textContent).toContain('Disabled'); // Gemini
+  });
+
+  it('offers install steps under an agent that was not found (ADR-043)', async () => {
+    const { tab, detectAgent } = makeTab();
+    detectAgent.mockImplementation(((id: string) =>
+      Promise.resolve(
+        id === 'antigravity'
+          ? { status: 'missing', message: 'Install it' }
+          : { status: 'available', resolvedCommand: '/bin/npx' },
+      )) as never);
+    tab.display();
+    await new Promise((resolve) => setTimeout(resolve, 20));
+
+    const guides = tab.containerEl.querySelectorAll('details.agenthub-settings-setup');
+    expect(guides).toHaveLength(1);
+    expect(guides[0]?.querySelector('summary')?.textContent).toBe('How to install');
+    expect(guides[0]?.textContent).toContain('agy login');
+    expect(__thenCalls()).toBe(0);
   });
 });
 

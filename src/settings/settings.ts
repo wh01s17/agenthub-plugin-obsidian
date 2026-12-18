@@ -111,6 +111,21 @@ export const AGENT_PRESETS: readonly AgentConfig[] = [
     builtin: true,
   },
   {
+    // ✅ Antigravity CLI 1.6.0 ships its own ACP server: `agy acp` (handshake checked 2026-12-18:
+    // images, load/resume; `session/new` answers -32000 until `agy login` has been run once).
+    id: 'antigravity',
+    label: 'Antigravity',
+    enabled: true,
+    transport: 'acp',
+    command: 'agy',
+    args: ['acp'],
+    env: {},
+    config: {},
+    installCommand: 'curl -fsSL https://antigravity.google/cli/install.sh | bash',
+    loginCommand: 'agy login',
+    builtin: true,
+  },
+  {
     id: 'opencode',
     label: 'OpenCode',
     enabled: true,
@@ -241,9 +256,13 @@ function upgradePinnedAdapter(agent: AgentConfig): AgentConfig {
   return changed ? { ...agent, args: [...preset.args] } : agent;
 }
 
+/** New presets that existing installs get enabled, as new installs do (ADR-043). */
+const ENABLED_ON_UPGRADE: ReadonlySet<string> = new Set(['antigravity']);
+
 /**
  * Turns whatever `loadData()` returned into valid settings. Invalid fields fall back to their
- * default, invalid agents are dropped, and presets added by newer plugin versions appear disabled.
+ * default, invalid agents are dropped, and presets added by newer plugin versions appear disabled
+ * (except those in `ENABLED_ON_UPGRADE`).
  */
 export function migrate(raw: unknown): AgentHubSettings {
   const defaults = defaultSettings();
@@ -264,7 +283,7 @@ export function migrate(raw: unknown): AgentHubSettings {
   const known = new Set(savedAgents.map((agent) => agent.id));
   const newPresets = AGENT_PRESETS.filter((preset) => !known.has(preset.id)).map((preset) => ({
     ...preset,
-    enabled: false,
+    enabled: ENABLED_ON_UPGRADE.has(preset.id) && preset.enabled,
   }));
   const agents = Array.isArray(raw.agents) ? [...savedAgents, ...newPresets] : defaults.agents;
 

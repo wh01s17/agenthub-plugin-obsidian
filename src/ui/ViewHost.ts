@@ -21,6 +21,8 @@ export interface ViewHost {
   readonly history:
     (SessionHistory & { load(localId: string): Promise<StoredSession | undefined> }) | undefined;
   openSettings(): void;
+  /** Forgets cached agent detections, e.g. after the user installs one (ADR-043). */
+  redetectAgents(): void;
   /** Writes the session as a Markdown note and opens it (T4.4). */
   exportSession(state: SessionViewState): Promise<void>;
   /** Absolute working directory for new sessions (for display). */

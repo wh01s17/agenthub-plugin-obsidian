@@ -20,6 +20,10 @@ const KNOWN: { match: RegExp; identity: AgentIdentity }[] = [
   { match: /opencode/i, identity: { color: 'purple', monogram: 'O', logo: 'opencode' } },
   { match: /copilot/i, identity: { color: 'cyan', monogram: 'Cp' } },
   { match: /grok/i, identity: { color: 'red', monogram: 'Gk' } },
+  {
+    match: /antigravity|^agy$/i,
+    identity: { color: 'yellow', monogram: 'Ag' },
+  },
 ];
 
 /** Custom agents get a stable color from their id. */

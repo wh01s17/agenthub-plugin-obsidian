@@ -281,4 +281,29 @@ export const es: Messages = {
 
   // Performance (T6.4)
   showEarlier: 'Mostrar {count} mensajes anteriores',
+
+  // Guía para agentes no instalados (ADR-043)
+  setupMissingTitle: '{agent} no está disponible',
+  setupMissingBody: 'AgentHub no encontró el comando `{command}` en este equipo.',
+  setupShowGuide: 'Cómo instalarlo',
+  setupHideGuide: 'Ocultar instrucciones',
+  setupRedetect: 'Comprobar de nuevo',
+  setupPlatformsLabel: 'Sistema operativo',
+  setupThisComputer: '{platform} (este equipo)',
+  setupStepNode: 'Instala Node.js (LTS). Incluye `npm` y `npx`.',
+  setupNodeLink: 'Descargar Node.js',
+  setupStepInstall: 'Instala el agente:',
+  setupStepInstallAlt: 'O bien:',
+  setupStepLogin: 'Inicia sesión una vez en una terminal:',
+  setupStepRestart: 'Cierra y vuelve a abrir la terminal y Obsidian, y pulsa «Comprobar de nuevo».',
+  setupShellTerminal: 'Terminal',
+  setupShellPowershell: 'PowerShell',
+  setupShellCmd: 'Símbolo del sistema',
+  setupCopy: 'Copiar',
+  setupCopied: 'Copiado',
+  setupPathTip:
+    '¿Está instalado y sigue sin encontrarse? Añade la carpeta que contiene `{command}` en Entorno → Carpetas extra de PATH.',
+  setupBinDirs: 'El instalador suele dejarlo en: {dirs}',
+  setupDocs: 'Guía oficial de instalación',
+  agentNotInstalled: '{agent} (no instalado)',
 };

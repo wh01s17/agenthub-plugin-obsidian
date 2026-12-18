@@ -108,4 +108,26 @@ describe('CommandResolver', () => {
     await expect(windows.resolve('gemini')).resolves.toBeNull();
     expect(run).not.toHaveBeenCalled();
   });
+
+  it('searches the folders official installers use last (ADR-043)', async () => {
+    const { loginShell } = shellWithPath('/usr/local/bin');
+    const resolver = new CommandResolver({
+      baseEnv: { PATH: '/usr/bin' },
+      platform: 'linux',
+      loginShell,
+      fallbackDirs: ['/home/u/.local/bin'],
+      isExecutable: fakeFs('/home/u/.local/bin/agy'),
+    });
+    const resolved = await resolver.resolve('agy');
+    expect(resolved).toMatchObject({ path: '/home/u/.local/bin/agy', source: 'installer-dir' });
+    expect(resolved?.env.PATH).toBe('/usr/bin:/usr/local/bin:/home/u/.local/bin');
+
+    const windows = new CommandResolver({
+      baseEnv: { Path: 'C:\\bin', PATHEXT: '.EXE' },
+      platform: 'win32',
+      fallbackDirs: ['C:\\Users\\u\\AppData\\Local\\agy\\bin'],
+      isExecutable: fakeFs('C:\\Users\\u\\AppData\\Local\\agy\\bin/agy.EXE'),
+    });
+    await expect(windows.resolve('agy')).resolves.toMatchObject({ source: 'installer-dir' });
+  });
 });

@@ -58,7 +58,7 @@ export interface ResolvedCommand {
   path: string;
   /** Environment to spawn it with (PATH may include login-shell entries). */
   env: Env;
-  source: 'process' | 'login-shell';
+  source: 'process' | 'login-shell' | 'installer-dir';
 }
 
 export interface CommandResolverOptions {
@@ -67,6 +67,8 @@ export interface CommandResolverOptions {
   /** Directories from settings, put first in PATH. */
   extraPath?: readonly string[];
   loginShell?: LoginShellEnv;
+  /** Folders official installers use, searched last (ADR-043). */
+  fallbackDirs?: readonly string[];
   isExecutable?: IsExecutable;
 }
 
@@ -86,15 +88,22 @@ export class CommandResolver {
     if (direct) return { path: direct, env, source: 'process' };
 
     // Windows GUI apps inherit the user PATH; there is no login shell to ask.
-    if (platform === 'win32' || !loginShell) return null;
-    const shellEnv = await loginShell.get();
-    if (!shellEnv) return null;
+    const shellEnv = platform !== 'win32' && loginShell ? await loginShell.get() : null;
+    const fallbackEnv: Env = shellEnv
+      ? { ...baseEnv, [key]: mergePath(baseEnv[key], shellEnv.PATH, extraPath, delimiter) }
+      : env;
+    if (shellEnv) {
+      const viaShell = await which(command, fallbackEnv, { platform, isExecutable });
+      if (viaShell) return { path: viaShell, env: fallbackEnv, source: 'login-shell' };
+    }
 
-    const fallbackEnv: Env = {
-      ...baseEnv,
-      [key]: mergePath(baseEnv[key], shellEnv.PATH, extraPath, delimiter),
+    const installerDirs = this.options.fallbackDirs ?? [];
+    if (installerDirs.length === 0) return null;
+    const installerEnv: Env = {
+      ...fallbackEnv,
+      [key]: mergePath(fallbackEnv[key], installerDirs.join(delimiter), [], delimiter),
     };
-    const viaShell = await which(command, fallbackEnv, { platform, isExecutable });
-    return viaShell ? { path: viaShell, env: fallbackEnv, source: 'login-shell' } : null;
+    const viaInstaller = await which(command, installerEnv, { platform, isExecutable });
+    return viaInstaller ? { path: viaInstaller, env: installerEnv, source: 'installer-dir' } : null;
   }
 }

@@ -1933,3 +1933,118 @@
 .agenthub-app .agenthub-composer-button + .agenthub-composer-button {
   margin-left: 0;
 }
+
+/* ── Setup guide for agents that are not installed (ADR-043) ─────────────── */
+
+.agenthub-setup-notice {
+  margin: var(--size-4-2) var(--size-4-3) 0;
+  padding: var(--size-4-2) var(--size-4-3);
+  color: var(--text-normal);
+  background: var(--background-secondary);
+  border: 1px solid var(--background-modifier-border);
+  border-left: 3px solid var(--color-orange);
+  border-radius: var(--radius-m);
+  overflow-wrap: anywhere;
+}
+
+.agenthub-setup-title {
+  font-weight: var(--font-semibold);
+}
+
+.agenthub-setup-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--size-4-2);
+  margin-top: var(--size-4-2);
+}
+
+.agenthub-setup-guide {
+  margin-top: var(--size-4-2);
+  font-size: var(--font-ui-smaller);
+  color: var(--text-normal);
+}
+
+.agenthub-setup-platforms {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  padding: 2px;
+  background: var(--background-modifier-hover);
+  border-radius: var(--radius-s);
+}
+
+.agenthub-setup-guide button.agenthub-setup-platform {
+  height: auto;
+  padding: 2px var(--size-4-2);
+  font-size: var(--font-ui-smaller);
+  color: var(--text-muted);
+  background: transparent;
+  box-shadow: none;
+  border: none;
+}
+
+.agenthub-setup-guide button.agenthub-setup-platform.is-active {
+  color: var(--text-normal);
+  background: var(--background-primary);
+  box-shadow: var(--shadow-s);
+}
+
+.agenthub-setup-steps {
+  margin: var(--size-4-2) 0;
+  padding-left: var(--size-4-5);
+}
+
+.agenthub-setup-steps > li + li {
+  margin-top: var(--size-4-2);
+}
+
+.agenthub-setup-command {
+  display: flex;
+  align-items: center;
+  gap: var(--size-4-2);
+  margin-top: var(--size-4-1);
+  padding: var(--size-4-1) var(--size-4-2);
+  background: var(--code-background);
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--radius-s);
+}
+
+.agenthub-setup-command code {
+  flex: 1;
+  min-width: 0;
+  font-family: var(--font-monospace);
+  background: none;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
+.agenthub-setup-shell {
+  flex: none;
+  color: var(--text-faint);
+  font-size: var(--font-ui-smaller);
+}
+
+.agenthub-setup-alt {
+  margin-top: var(--size-4-1);
+  color: var(--text-muted);
+}
+
+.agenthub-setup-tip {
+  margin: var(--size-4-2) 0;
+  color: var(--text-muted);
+}
+
+.agenthub-setup-docs {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--size-4-1);
+}
+
+.agenthub-settings-setup {
+  margin-top: var(--size-4-1);
+}
+
+.agenthub-settings-setup > summary {
+  cursor: pointer;
+  color: var(--text-accent);
+}

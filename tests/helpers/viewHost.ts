@@ -14,13 +14,20 @@ export function makeViewHost(
   script: StubScript,
   settings: Partial<AgentHubSettings> = {},
   store?: SessionStore,
+  /** Commands detection reports as not found (ADR-043). */
+  missingCommands: readonly string[] = [],
 ) {
   const adapter = new StubAdapter(script, 'claude-acp', 'Claude Code');
   // A second agent so tabs can run different agents side by side (ADR-033).
   const codex = new StubAdapter(script, 'codex-acp', 'Codex');
   const adapters = new Map([adapter, codex].map((a) => [a.id, a]));
   const agents = new AgentRegistry({
-    resolveCommand: () => Promise.resolve(null),
+    resolveCommand: (command) =>
+      Promise.resolve(
+        missingCommands.includes(command)
+          ? null
+          : { path: `/usr/bin/${command}`, env: {}, source: 'process' as const },
+      ),
     processes: new ProcessRegistry(),
     hints: { install: String, login: String, unsupported: String, noCommand: () => '' },
   });
@@ -53,6 +60,7 @@ export function makeViewHost(
     prompts: new PromptHistory(),
     history: store,
     openSettings: vi.fn(),
+    redetectAgents: vi.fn(() => agents.invalidate()),
     exportSession: vi.fn(() => Promise.resolve()),
     workingDirectory: () => '/vault',
   };

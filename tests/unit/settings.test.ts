@@ -51,12 +51,22 @@ describe('migrate', () => {
       'claude-acp',
       'custom-1',
       'codex-acp',
+      'antigravity',
       'opencode',
       'gemini',
       'copilot',
       'grok',
     ]);
     expect(settings.agents.find((a) => a.id === 'codex-acp')?.enabled).toBe(false);
+    // Antigravity is on by default for existing installs too (ADR-043).
+    expect(settings.agents.find((a) => a.id === 'antigravity')?.enabled).toBe(true);
+  });
+
+  it('keeps Antigravity off once the user turned it off', () => {
+    const agents = defaultSettings().agents.map((a) =>
+      a.id === 'antigravity' ? { ...a, enabled: false } : a,
+    );
+    expect(migrate({ agents }).agents.find((a) => a.id === 'antigravity')?.enabled).toBe(false);
   });
 
   it('moves built-in agents pinned to an older adapter to the current pin', () => {

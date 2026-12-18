@@ -1,6 +1,6 @@
 # AgentHub
 
-A desktop Obsidian plugin for working with **Claude Code**, **Codex**, **GitHub Copilot**, **Grok**, **Gemini CLI**, **OpenCode**, and other coding agents from a sidebar, with your notes as context.
+A desktop Obsidian plugin for working with **Claude Code**, **Codex**, **Antigravity**, **GitHub Copilot**, **Grok**, **Gemini CLI**, **OpenCode**, and other coding agents from a sidebar, with your notes as context.
 
 ## Contents
 
@@ -63,8 +63,9 @@ Claude Code summarizing the open note and a linked one, with a tool call, an ans
 
 | Agent | Command used by AgentHub | Before using it |
 |---|---|---|
-| Claude Code | `npx -y @agentclientprotocol/claude-agent-acp@0.85.0` | Sign in with `claude` (`/login`). |
-| Codex | `npx -y @agentclientprotocol/codex-acp@2.1.1` | Run `codex login`. |
+| Claude Code | `npx -y @agentclientprotocol/claude-agent-acp@0.112.0` | Sign in with `claude` (`/login`). |
+| Codex | `npx -y @agentclientprotocol/codex-acp@2.12.0` | Run `codex login`. |
+| Antigravity | `agy acp` | Install the Antigravity CLI and run `agy login` once. |
 | OpenCode | `opencode acp` | Run `opencode auth login`. |
 | GitHub Copilot | `copilot --acp` | Run `copilot login`. |
 | Grok | `grok agent stdio` | Run `grok login`. Grok does not accept images through ACP. |
@@ -76,6 +77,20 @@ To reduce the first startup delay, you can install the adapters globally:
 ```bash
 npm i -g @agentclientprotocol/claude-agent-acp @agentclientprotocol/codex-acp
 ```
+
+### Installing an agent's CLI
+
+If an agent's command is not found, AgentHub marks it as **(not installed)** in the agent selector and shows a warning in the chat and under the agent in settings, with the steps for Windows, macOS, and Linux and a **Check again** button. The main ones:
+
+| Agent | Windows (PowerShell) | macOS / Linux (terminal) | Docs |
+|---|---|---|---|
+| Antigravity | `irm https://antigravity.google/cli/install.ps1 \| iex` | `curl -fsSL https://antigravity.google/cli/install.sh \| bash` | [antigravity.google/docs/cli](https://antigravity.google/docs/cli/) |
+| Claude Code | `irm https://claude.ai/install.ps1 \| iex` | `curl -fsSL https://claude.ai/install.sh \| bash` | [code.claude.com/docs/en/setup](https://code.claude.com/docs/en/setup) |
+| Codex | `npm i -g @openai/codex` | `npm i -g @openai/codex` | [developers.openai.com/codex/cli](https://developers.openai.com/codex/cli) |
+| OpenCode | `npm i -g opencode-ai` | `curl -fsSL https://opencode.ai/install \| bash` | [opencode.ai/docs](https://opencode.ai/docs/) |
+| GitHub Copilot | `npm i -g @github/copilot` | `npm i -g @github/copilot` | [docs.github.com](https://docs.github.com/en/copilot/how-tos/set-up/install-copilot-cli) |
+
+Commands that start with `npm` or `npx` need [Node.js](https://nodejs.org/en/download) (LTS). After installing, close and reopen Obsidian so it sees the new command. AgentHub also looks in the folders the official installers use (`~/.local/bin` on macOS and Linux, `%LOCALAPPDATA%\agy\bin` on Windows) even when they are not in Obsidian's PATH.
 
 ## Installation
 
@@ -143,7 +158,7 @@ Commands have no default keyboard shortcuts. Assign them under **Settings → Ho
 ### Disclosures
 
 - **External processes:** AgentHub runs the agent commands configured in its settings as local child processes. It does not bundle or run any agent itself. To show Codex's usage limits, it also starts `codex app-server` (the `codex` found in your `PATH`) for about a second when a Codex session starts and after its turns, at most once a minute, and asks it only for the account's rate limits. Turn off **Show usage** to stop it.
-- **Network use:** the plugin makes no network requests and sends no telemetry. The agents you run connect to their own providers (for example Anthropic for Claude Code, OpenAI for Codex, GitHub for Copilot, xAI for Grok, Google for Gemini CLI, or the provider configured in OpenCode) to generate responses, under those providers' terms.
+- **Network use:** the plugin makes no network requests and sends no telemetry. The agents you run connect to their own providers (for example Anthropic for Claude Code, OpenAI for Codex, Google for Antigravity and Gemini CLI, GitHub for Copilot, xAI for Grok, or the provider configured in OpenCode) to generate responses, under those providers' terms.
 - **Adapter downloads:** AgentHub never installs or updates itself, the agents, or their adapters. The default Claude Code and Codex commands call `npx` with a **pinned adapter version**; on first use, `npx` (not AgentHub) fetches that version from the npm registry. To avoid any download at runtime, install the adapters globally (see [Requirements](#requirements)) and change the command to the installed binary, or use any other command you trust.
 - **Accounts:** an account with each agent's provider is required, signed in through the agent's own CLI. Depending on the provider, this may require a paid subscription or API usage. AgentHub never sees or stores your credentials.
 - **Files outside the vault:** agents run with the vault (or the working directory you choose) as their working directory, but they are regular programs: depending on their permission mode they can read or write files and run commands anywhere your user account can. When an agent reads or writes through AgentHub itself (the ACP file channel), access is limited to the vault, and writes to the Obsidian configuration folder are blocked. AgentHub also looks up the agents' executables in your `PATH` and, when the login shell PATH fallback is enabled, runs your login shell once to read its `PATH`.
@@ -159,7 +174,7 @@ Commands have no default keyboard shortcuts. Assign them under **Settings → Ho
 
 ## Troubleshooting
 
-- **Agent command not found:** install the agent or configure its absolute path. If you use mise, nvm, or another version manager and launch Obsidian from your desktop, enable the login shell PATH fallback or add the relevant PATH folder.
+- **Agent command not found:** open **How to install** in the chat warning or under the agent in settings, install it, and press **Check again**. You can also configure its absolute path. If you use mise, nvm, or another version manager and launch Obsidian from your desktop, enable the login shell PATH fallback or add the relevant PATH folder.
 - **Authentication required:** run the agent's sign-in command in a terminal.
 - **Slow first startup:** `npx` may be downloading the ACP adapter. Install the adapter globally to avoid that delay.
 - **Gemini options:** model and mode selectors appear after ACP initialization, including agents using the older `models` and `modes` fields. Gemini 0.62 does not expose a reasoning effort selector through ACP. Authentication failures appear in the chat.

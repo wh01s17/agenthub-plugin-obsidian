@@ -7,6 +7,7 @@ import {
   type WorkspaceLeaf,
 } from 'obsidian';
 import { AgentRegistry } from './agents/AgentRegistry';
+import { installerBinDirs } from './agents/setupGuides';
 import { AGENTHUB_ICON, VIEW_TYPE_AGENTHUB } from './constants';
 import type { DetectionResult, SessionOptions } from './core/AgentAdapter';
 import type { SelectionRef } from './core/PromptBuilder';
@@ -376,6 +377,7 @@ export default class AgentHubPlugin extends Plugin implements SettingsHost, View
       platform: process.platform,
       extraPath: this.settings.extraPath,
       loginShell: this.settings.resolveLoginShell ? this.loginShell : undefined,
+      fallbackDirs: installerBinDirs(process.platform, process.env),
     }).resolve(command);
   }
 

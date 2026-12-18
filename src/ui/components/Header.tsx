@@ -8,6 +8,8 @@ import { dangerousModeOptions } from '../../core/permissionModes';
 
 interface HeaderProps {
   agents: readonly AgentConfig[];
+  /** Agents whose command was not found, marked in the selector (ADR-043). */
+  unavailable?: ReadonlySet<string>;
   agentId: string;
   configOptions: readonly ConfigOption[];
   busy: boolean;
@@ -43,7 +45,9 @@ export function Header(props: HeaderProps) {
         >
           {agents.map((agent) => (
             <option key={agent.id} value={agent.id}>
-              {agent.label}
+              {props.unavailable?.has(agent.id)
+                ? t('agentNotInstalled', { agent: agent.label })
+                : agent.label}
             </option>
           ))}
         </select>

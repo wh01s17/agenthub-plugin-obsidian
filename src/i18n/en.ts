@@ -281,6 +281,31 @@ export const en = {
 
   // Performance (T6.4)
   showEarlier: 'Show {count} earlier messages',
+
+  // Setup guide for missing agents (ADR-043)
+  setupMissingTitle: '{agent} is not available',
+  setupMissingBody: 'AgentHub could not find the `{command}` command on this computer.',
+  setupShowGuide: 'How to install',
+  setupHideGuide: 'Hide instructions',
+  setupRedetect: 'Check again',
+  setupPlatformsLabel: 'Operating system',
+  setupThisComputer: '{platform} (this computer)',
+  setupStepNode: 'Install Node.js (LTS). It brings `npm` and `npx`.',
+  setupNodeLink: 'Download Node.js',
+  setupStepInstall: 'Install the agent:',
+  setupStepInstallAlt: 'Or:',
+  setupStepLogin: 'Log in once in a terminal:',
+  setupStepRestart: 'Close and reopen the terminal and Obsidian, then press "Check again".',
+  setupShellTerminal: 'Terminal',
+  setupShellPowershell: 'PowerShell',
+  setupShellCmd: 'Command prompt',
+  setupCopy: 'Copy',
+  setupCopied: 'Copied',
+  setupPathTip:
+    'Installed but still not found? Add the folder that contains `{command}` under Environment → Extra PATH folders.',
+  setupBinDirs: 'The installer usually puts it in: {dirs}',
+  setupDocs: 'Official installation guide',
+  agentNotInstalled: '{agent} (not installed)',
 };
 
 export type Messages = typeof en;
